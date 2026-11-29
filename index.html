@@ -68,6 +68,23 @@ function chart(series,days,selDate){
  days.forEach(d=>{const idx=series.map((p,i)=>p.date===d?i:-1).filter(i=>i>=0);if(!idx.length)return;const m=(x(idx[0])+x(idx[idx.length-1]))/2;
   a+=`<div class="ax" style="left:calc(${m}% - 24px);top:calc(104% + 48px);font-weight:700;color:${d===selDate?'#fff':'var(--ink)'};background:${d===selDate?'var(--ink)':'transparent'};border-radius:9px;padding:1px 6px;white-space:nowrap">${dname(d)}</div>`});
  return `<div class="chart">${s}${a}</div>`}
+
+function tideCard(T,date,slots){
+ const f=(iso,o)=>new Intl.DateTimeFormat('fr-FR',Object.assign({timeZone:'Europe/Paris'},o)).format(new Date(iso));
+ const day=iso=>f(iso,{year:'numeric',month:'2-digit',day:'2-digit'}).split('/').reverse().join('-');
+ const hr=iso=>{const p=f(iso,{hour:'2-digit',minute:'2-digit',hour12:false});return p.replace(':','h')};
+ const dec=iso=>{const [h,m]=f(iso,{hour:'2-digit',minute:'2-digit',hour12:false}).split(':').map(Number);return h+m/60};
+ const P=T.pts.filter(p=>day(p[0])===date).map(p=>[dec(p[0]),p[1]]);
+ const X=T.ext.filter(e=>day(e.t)===date);
+ if(P.length<10)return '';
+ const lo=-3,hi=2,y=v=>(hi-v)/(hi-lo)*100,x=h=>h/24*100;
+ let s='<svg viewBox="0 0 100 100" preserveAspectRatio="none">';
+ slots.forEach(h=>{s+=`<rect x="${x(h)-1.6}" y="0" width="3.2" height="100" fill="#2F7F95" opacity=".12"/>`});
+ s+=`<path d="${P.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(2)+' '+y(p[1]).toFixed(2)).join('')} L${x(P[P.length-1][0])} 100 L${x(P[0][0])} 100Z" fill="#2F7F95" opacity=".25"/>`;
+ s+=`<path d="${P.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(2)+' '+y(p[1]).toFixed(2)).join('')}" fill="none" stroke="#2F7F95" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+ let a='';[0,6,12,18,24].forEach(h=>a+=`<div class="ax" style="left:calc(${x(h)}% - 8px);top:104%">${h}h</div>`);
+ X.forEach(e=>{const h=dec(e.t),pm=e.type==='PM';a+=`<div class="ax" style="left:calc(${Math.min(Math.max(x(h),8),92)}% - 24px);top:calc(${Math.min(Math.max(y(e.v),10),78)}% ${pm?'- 28px':'+ 6px'});width:48px;text-align:center;font-weight:700;color:var(--ink)">${pm?'▲ ':'▼ '}${hr(e.t)}</div>`});
+ return `<div class="card"><h2>Marée du jour</h2><div class="chart" style="height:130px;margin:6px 14px 0">${s}${a}</div><div class="sub" style="margin-top:34px">▲ pleine mer, ▼ basse mer. Bandes bleues = créneaux 10, 13, 16 h. Modèle (pas les horaires officiels) : heures validées à ~5 min près sur 57 marées [mesuré], hauteur à ±0,3 m environ. Pour décider vraiment : <a href="https://maree.info/151" target="_blank" rel="noopener">maree.info</a>.</div></div>`}
 fetch('forecast.json?'+Date.now()).then(r=>r.json()).then(D=>{
  const app=document.getElementById('app');app.className='';app.textContent='';
  const days=D.days;let sel=days.reduce((b,d,i)=>d.best>days[b].best?i:b,0);
@@ -102,7 +119,7 @@ fetch('forecast.json?'+Date.now()).then(r=>r.json()).then(D=>{
    ce.innerHTML+=`<div class="hero"><div class="ring" style="background:var(--sea);font-size:24px;width:72px;height:72px">${t.toFixed(0)}°</div><div><b>${t.toFixed(1)} °C</b><div class="sub">mesurée à la bouée Candhis 05602 (large), il y a ${D.sst.age_h<1?'moins d\'1':Math.round(D.sst.age_h)} h</div></div></div><div style="margin-top:10px"><b>Combinaison conseillée : ${cb[0]}</b>${cb[1]?`<div class="sub">${cb[1]}</div>`:''}<div class="sub" style="margin-top:6px">Barème indicatif des guides, à ajuster selon ton ressenti. L'eau près du Kérou peut différer de la bouée.</div></div>`}
   else ce.innerHTML+='<div class="sub">Température de l\'eau indisponible pour le moment.</div>';
   app.append(ce);
-  const cm=el('div','card');cm.innerHTML='<h2>Marées</h2><div class="sub" style="margin-bottom:8px">Horaires et coefficients : source maree.info (SHOM), non republiés ici.</div><a href="https://maree.info/151" target="_blank" rel="noopener" style="display:block;text-align:center;padding:10px;border-radius:14px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600">Voir les marées du Pouldu →</a>';app.append(cm);
+  if(D.tide){const h0=d.slots.map(p=>p.h);const w=document.createElement('div');w.innerHTML=tideCard(D.tide,d.date,h0);app.append(w.firstChild)}else{const cm=el('div','card');cm.innerHTML='<h2>Marées</h2><a href="https://maree.info/151" target="_blank" rel="noopener">Voir les marées du Pouldu</a>';app.append(cm)}
   const c6=el('div','card warn');c6.innerHTML=`<b>À savoir</b><br>Prévision de modèles (ECMWF, GFS, MFWAM), pas une mesure. La note v0 repose sur des hypothèses encore non confirmées par des sessions réelles. <br><br>Mis à jour : ${D.generated_utc.replace('T',' ').replace('Z',' UTC')}`;app.append(c6)};
  draw()}).catch(e=>{document.getElementById('app').textContent='Données indisponibles : '+e});
 </script></body></html>
