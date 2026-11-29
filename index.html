@@ -1,41 +1,89 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#06263A">
+<meta name="theme-color" content="#F4E9D8">
 <link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" href="icon-192.png?v=3"><link rel="apple-touch-icon" href="icon-180.png?v=3">
-<title>Wild Blue Forecast</title>
+<title>Surf Kérou — Salt, Sun &amp; Good Waves</title>
 <style>
-:root{--sand:#FBEEDF;--ink:#06263A;--mut:#6F8587;--card:#FFFBF3;--off:#2E9E91;--cr:#D79A12;--on:#E0533A;--sea:#2F7F95}
-*{box-sizing:border-box}body{margin:0;background:var(--sand);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;padding:env(safe-area-inset-top) 0 40px}
-main{max-width:430px;margin:auto;padding:16px 14px}
-h1{margin:6px 0 0;font:700 27px Georgia,serif}
-.card{background:var(--card);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px #23424a14}
-.card h2{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.row{display:grid;grid-template-columns:62px 52px 1fr 64px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #23424a12}
-.row.head{border:0;font-size:11px;color:var(--mut);text-transform:uppercase;padding-top:0}
-.ring{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff}
-.bar{height:10px;border-radius:5px;background:#23424a14;position:relative}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--sea)}
-.sub{font-size:12px;color:var(--mut)}
-.chart{position:relative;height:180px;margin:0 30px 0 30px}
+:root{--sand:#F4E9D8;--paper:#FBF4E6;--ocean:#244D50;--sage:#8CA99A;--terra:#D58B68;--sun:#E7BD79;--ink:#244D50;--mut:#55706D;--line:#244D5018;
+--disp:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--sand);color:var(--ink);font:15px/1.45 var(--body);padding-bottom:92px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.07;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .14 0 0 0 0 .3 0 0 0 0 .31 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:var(--ocean)}
+.top{position:relative;height:250px;overflow:hidden;border-radius:0 0 34px 34px;background:var(--sand)}
+.top svg.art{position:absolute;inset:0;width:100%;height:100%}.art.ad{display:none}
+.brand{position:absolute;left:0;right:0;top:0;padding:max(18px,env(safe-area-inset-top)) 20px 0;max-width:980px;margin:auto}
+.brand .row1{display:flex;align-items:center;gap:10px}
+.brand img{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px var(--sand)}
+.brand small{font:600 11px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--ocean)}
+h1{margin:10px 0 0;font:800 clamp(34px,9vw,52px)/.95 var(--disp);letter-spacing:.04em;text-transform:uppercase;color:var(--ocean)}
+.tag{margin:8px 0 0;font:italic 500 17px var(--disp);color:var(--ocean)}
+.wrap{max-width:980px;margin:auto;padding:0 14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 2px 4px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:60;display:flex;gap:2px;background:var(--ocean);border-radius:999px;padding:5px;box-shadow:0 8px 24px #244D5055;max-width:calc(100% - 20px)}
+nav a{color:var(--sand);text-decoration:none;font:600 12.5px var(--body);padding:10px 12px;border-radius:999px;min-height:40px;display:grid;place-items:center;white-space:nowrap}
+nav a:active,nav a:hover{background:#F4E9D822}
+#app{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:10px}
+#app>.wide{grid-column:1/-1}
+.card{min-width:0;background:var(--paper);border-radius:26px;padding:18px;border:1px solid var(--line);box-shadow:0 10px 26px -14px #244D5044;scroll-margin-top:14px}
+.card h2{margin:0 0 12px;font:italic 700 19px var(--disp);letter-spacing:.01em;color:var(--ocean);text-transform:none;display:flex;align-items:center;gap:10px}
+.card h2::after{content:"";flex:1;height:5px;border-radius:3px;background:linear-gradient(var(--terra) 0 33%,transparent 33% 50%,var(--sun) 50% 83%,transparent 83%);opacity:.7;max-width:70px}
+.row{display:grid;grid-template-columns:62px 52px 1fr 70px;gap:8px;align-items:center;padding:9px 0;border-top:1px dashed var(--line)}
+.row.head{border:0;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;padding-top:0}
+.row:not(.head):hover{background:#E7BD7922;border-radius:14px}
+.ring{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 15px var(--body);box-shadow:inset 0 0 0 2px #F4E9D866}
+.bar{height:10px;border-radius:5px;background:var(--line);position:relative}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--sage)}
+.sub{font-size:12.5px;color:var(--mut)}
+.chart{position:relative;height:190px;margin:6px 34px 0 34px}
 .chart svg{position:absolute;inset:0;width:100%;height:100%}
 .ax{position:absolute;font-size:11px;color:var(--mut)}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:78px;flex-wrap:wrap}
-.legend b{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
-.hero{display:flex;align-items:center;gap:14px}.hero .ring{width:84px;height:84px;font-size:34px}
-.verd{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid #23424a12}
-.dot{width:12px;height:12px;border-radius:50%;margin-top:4px;flex:none}
-.g{background:var(--off)}.a{background:var(--cr)}.r{background:var(--on)}
-.tabs{display:flex;gap:6px;overflow:auto;margin-bottom:10px}.tabs button{border:0;border-radius:14px;padding:7px 12px;background:#23424a12;color:var(--ink);font:inherit}
-.tabs button.on{background:var(--ink);color:#fff}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:80px;flex-wrap:wrap}
+.legend b{display:inline-block;width:14px;height:5px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.hero{display:flex;align-items:center;gap:14px}.hero .ring{width:84px;height:84px;font-size:34px;font-family:var(--disp)}
+.verd{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-top:1px dashed var(--line)}
+.dot{width:13px;height:13px;border-radius:50%;margin-top:4px;flex:none}
+.g{background:#4E8A78}.a{background:#C4952F}.r{background:#C0623F}
+.tabs{display:flex;gap:7px;overflow:auto;margin-bottom:12px;padding-bottom:2px}
+.tabs button{border:1px solid var(--line);border-radius:999px;padding:9px 15px;min-height:40px;background:transparent;color:var(--ink);font:600 13.5px var(--body);cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--ocean);color:var(--sand);border-color:var(--ocean)}
 .warn{font-size:12.5px;color:var(--mut)}
-</style></head><body><main>
-<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><img src="logo.png?v=3" width="56" height="56" alt="Wild Blue"><div><h1>Wild Blue Forecast</h1><p style="margin:2px 0 0;color:var(--mut)">Le Pouldu · plage du Kérou · prévision modèles</p></div></div>
-<div id="app" class="card">Chargement…</div>
-</main>
+@media(min-width:860px){.art.am{display:none}.art.ad{display:block}.brand h1{font-size:56px}#app{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.top{height:290px}.brand{padding-left:24px}nav{bottom:18px}.chart{height:230px}.legend{margin-top:84px}}
+@media(max-width:360px){nav a{padding:10px 8px;font-size:11.5px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header class="top"><svg class="art am" viewBox="0 0 430 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><clipPath id="sc"><circle cx="318" cy="128" r="82"/></clipPath></defs>
+<rect width="430" height="250" fill="#F4E9D8"/>
+<circle cx="318" cy="128" r="82" fill="#E7BD79"/>
+<g clip-path="url(#sc)"><rect x="230" y="128" width="200" height="60" fill="#D58B68"/><rect x="230" y="142" width="200" height="4" fill="#F4E9D8"/><rect x="230" y="152" width="200" height="6" fill="#F4E9D8"/><rect x="230" y="164" width="200" height="8" fill="#F4E9D8"/></g>
+<path d="M0 168 Q27 156 54 168 T108 168 T162 168 T216 168 T270 168 T324 168 T378 168 T432 168 V250 H0Z" fill="#8CA99A"/>
+<path d="M0 190 Q36 176 72 190 T144 190 T216 190 T288 190 T360 190 T432 190 V250 H0Z" fill="#5E8A79"/>
+<path d="M0 212 Q45 197 90 212 T180 212 T270 212 T360 212 T450 212 V250 H0Z" fill="#244D50"/>
+<path d="M0 232 Q60 220 120 232 T240 232 T360 232 T480 232 V250 H0Z" fill="#1B3C3F"/>
+</svg><svg class="art ad" viewBox="0 0 1100 290" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><clipPath id="sd"><circle cx="800" cy="135" r="100"/></clipPath></defs>
+<rect width="1100" height="290" fill="#F4E9D8"/>
+<circle cx="800" cy="135" r="100" fill="#E7BD79"/>
+<g clip-path="url(#sd)"><rect x="690" y="135" width="220" height="80" fill="#D58B68"/><rect x="690" y="152" width="220" height="5" fill="#F4E9D8"/><rect x="690" y="165" width="220" height="7" fill="#F4E9D8"/><rect x="690" y="180" width="220" height="9" fill="#F4E9D8"/></g>
+<path d="M0 196 Q40 182 80 196 T160 196 T240 196 T320 196 T400 196 T480 196 T560 196 T640 196 T720 196 T800 196 T880 196 T960 196 T1040 196 T1120 196 V290 H0Z" fill="#8CA99A"/>
+<path d="M0 220 Q55 205 110 220 T220 220 T330 220 T440 220 T550 220 T660 220 T770 220 T880 220 T990 220 T1100 220 V290 H0Z" fill="#5E8A79"/>
+<path d="M0 246 Q70 230 140 246 T280 246 T420 246 T560 246 T700 246 T840 246 T980 246 T1120 246 V290 H0Z" fill="#244D50"/>
+<path d="M0 270 Q90 258 180 270 T360 270 T540 270 T720 270 T900 270 T1080 270 V290 H0Z" fill="#1B3C3F"/>
+</svg><div class="brand"><div class="row1"><img src="logo.png?v=3" alt="Wild Blue"><small>Le Pouldu · by Wild Blue</small></div><h1>Surf<br>Kérou</h1><p class="tag">Salt, Sun &amp; Good Waves</p></div></header>
+<div class="wrap">
+<div class="chips" id="chips"></div>
+<div id="app"><div class="card wide">Chargement…</div></div>
+</div>
+<nav aria-label="Navigation"><a href="#previsions">Prévisions</a><a href="#houle">Houle</a><a href="#conditions">Conditions</a><a href="#marees">Marées</a><a href="#eau">Eau</a></nav>
 <script>
-const COL=n=>n>=3.5?'#1E7F6F':n>=2.5?'#2E9E91':n>=1.5?'#D79A12':n>=0.5?'#E08A4A':'#B9B4A8';
-const REL={offshore:'var(--off)',cross:'var(--cr)',onshore:'var(--on)'};
+const COL=n=>n>=3.5?'#244D50':n>=2.5?'#5E8A79':n>=1.5?'#E7BD79':n>=0.5?'#D58B68':'#CFC3AE';
+const FG=n=>n>=2.5?'#F4E9D8':'#244D50';
+const ringc=(e,n)=>{e.style.background=COL(n);e.style.color=FG(n)};
+const REL={offshore:'#4E8A78',cross:'#C4952F',onshore:'#C0623F'};
 const RELT={offshore:'vent de terre',cross:'vent de côté',onshore:'vent de mer'};
 const JOUR=['dim','lun','mar','mer','jeu','ven','sam'];
 const dname=s=>{const d=new Date(s+'T12:00:00');return JOUR[d.getDay()]+' '+d.getDate()};
@@ -56,17 +104,17 @@ function chart(series,days,selDate){
  let s=`<svg viewBox="0 0 100 100" preserveAspectRatio="none">`;
  const ticks=[];for(let v=0;v<=YM+1e-9;v+=STEP)ticks.push(v);
  const si=series.map((p,i)=>p.date===selDate?i:-1).filter(i=>i>=0);
- if(si.length){const w=W/(n-1);s+=`<rect x="${x(si[0])-w/2}" y="0" width="${(si[si.length-1]-si[0]+1)*w}" height="100" fill="#23424a" opacity=".10"/>`}
- ticks.forEach(v=>s+=`<line x1="0" x2="100" y1="${y(v)}" y2="${y(v)}" stroke="#23424a1a" vector-effect="non-scaling-stroke"/>`);
- series.forEach((p,i)=>{const w=W/(n-1)*0.7;s+=`<rect x="${x(i)-w/2}" y="${y(p.hs)}" width="${w}" height="${H-y(p.hs)}" fill="${COL(p.note)}" opacity=".55"/>`});
- s+=`<path d="${line(yt,'T')}" fill="none" stroke="#E08A4A" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+ if(si.length){const w=W/(n-1);s+=`<rect x="${x(si[0])-w/2}" y="0" width="${(si[si.length-1]-si[0]+1)*w}" height="100" fill="#244D50" opacity=".10"/>`}
+ ticks.forEach(v=>s+=`<line x1="0" x2="100" y1="${y(v)}" y2="${y(v)}" stroke="#244D5022" vector-effect="non-scaling-stroke"/>`);
+ series.forEach((p,i)=>{const w=W/(n-1)*0.7;s+=`<rect x="${x(i)-w/2}" y="${y(p.hs)}" width="${w}" height="${H-y(p.hs)}" fill="${COL(p.note)}" opacity=".85"/>`});
+ s+=`<path d="${line(yt,'T')}" fill="none" stroke="#B5573A" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`;
  let a='';ticks.forEach(v=>a+=`<div class="ax" style="left:-28px;top:calc(${y(v)}% - 8px)">${v} m</div>`);
- [0,8,16].forEach(v=>a+=`<div class="ax" style="right:-30px;top:calc(${yt(v)}% - 8px);color:#E08A4A">${v} s</div>`);
- series.forEach((p,i)=>{if(p.h%6===1)a+=`<div class="ax" style="left:calc(${x(i)}% - 8px);top:104%">${p.h}</div>`;
+ [0,8,16].forEach(v=>a+=`<div class="ax" style="right:-30px;top:calc(${yt(v)}% - 8px);color:#B5573A">${v} s</div>`);
+ series.forEach((p,i)=>{if(p.h%6===1&&p.h!==1)a+=`<div class="ax" style="left:calc(${x(i)}% - 8px);top:104%">${p.h}</div>`;
   if(p.h%6===0&&p.h!==0&&false){}
   if(p.h===13)a+=`<div style="position:absolute;left:calc(${x(i)}% - 5px);top:calc(104% + 20px);width:10px;height:10px">${arrow(p.wdir,REL[p.rel])}</div>`});
  days.forEach(d=>{const idx=series.map((p,i)=>p.date===d?i:-1).filter(i=>i>=0);if(!idx.length)return;const m=(x(idx[0])+x(idx[idx.length-1]))/2;
-  a+=`<div class="ax" style="left:calc(${m}% - 24px);top:calc(104% + 48px);font-weight:700;color:${d===selDate?'#fff':'var(--ink)'};background:${d===selDate?'var(--ink)':'transparent'};border-radius:9px;padding:1px 6px;white-space:nowrap">${dname(d)}</div>`});
+  a+=`<div class="ax" style="left:calc(${m}% - 24px);top:calc(104% + 48px);font-weight:700;color:${d===selDate?'var(--sand)':'var(--ink)'};background:${d===selDate?'var(--ocean)':'transparent'};border-radius:9px;padding:1px 6px;white-space:nowrap">${dname(d)}</div>`});
  return `<div class="chart">${s}${a}</div>`}
 
 function tideCard(T,days,selIdx,onPick){
@@ -78,17 +126,17 @@ function tideCard(T,days,selIdx,onPick){
  const dec=iso=>{const [h,m]=hm(iso).split(':').map(Number);return h+m/60};
  const P=T.pts.filter(p=>day(p[0])===date).map(p=>[dec(p[0]),p[1]]);
  const X=T.ext.filter(e=>day(e.t)===date);
- const card=el('div','card');card.append(el('h2','','Marées'));
+ const card=el('div','card wide');card.id='marees';card.append(el('h2','','Marées'));
  const tabs=el('div','tabs');days.forEach((d,i)=>{const b=el('button',i===selIdx?'on':'',dname(d.date));b.onclick=()=>onPick(i);tabs.append(b)});card.append(tabs);
  if(P.length<10){card.append(el('div','sub','Pas de données pour ce jour.'));return card}
  const vs=P.map(p=>p[1]),lo=Math.min(...vs)-0.3,hi=Math.max(...vs)+0.3,y=v=>(hi-v)/(hi-lo)*100,x=h=>h/24*100;
  const path=P.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(2)+' '+y(p[1]).toFixed(2)).join('');
  let s='<svg viewBox="0 0 100 100" preserveAspectRatio="none">';
- s+=`<path d="${path} L${x(P[P.length-1][0])} 100 L${x(P[0][0])} 100Z" fill="#2F7F95" opacity=".22"/><path d="${path}" fill="none" stroke="#2F7F95" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+ s+=`<path d="${path} L${x(P[P.length-1][0])} 100 L${x(P[0][0])} 100Z" fill="#244D50" opacity=".16"/><path d="${path}" fill="none" stroke="#244D50" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
  let a='';[0,6,12,18,24].forEach(h=>a+=`<div class="ax" style="left:calc(${x(h)}% - 8px);top:104%">${h}h</div>`);
  X.forEach(e=>{const h=dec(e.t),pm=e.type==='PM',lx=Math.min(Math.max(x(h),9),91);
-  a+=`<div style="position:absolute;left:${lx}%;top:${y(e.v)}%;transform:translate(-50%,${pm?'-120%':'20%'});background:var(--card);border-radius:8px;padding:1px 5px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 1px 4px #23424a22">${pm?'▲':'▼'} ${hr(e.t)}</div>
-  <div style="position:absolute;left:${x(h)}%;top:${y(e.v)}%;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;background:#23424a"></div>`});
+  a+=`<div style="position:absolute;left:${lx}%;top:${y(e.v)}%;transform:translate(-50%,${pm?'-120%':'20%'});background:var(--card);border-radius:8px;padding:1px 5px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 1px 4px #244D5033">${pm?'▲':'▼'} ${hr(e.t)}</div>
+  <div style="position:absolute;left:${x(h)}%;top:${y(e.v)}%;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;background:#244D50"></div>`});
  const ch=el('div','chart');ch.style.cssText='height:140px;margin:22px 8px 0';ch.innerHTML=s+a;card.append(ch);
  const l=el('div','sub');l.style.marginTop='46px';
  l.innerHTML='<b style="color:var(--ink)">'+X.map(e=>(e.type==='PM'?'Pleine mer ':'Basse mer ')+hr(e.t)).join(' · ')+'</b><br>Courbe issue d\'un modèle, pas des horaires officiels : heures à ~5 min près sur 57 marées [mesuré]. Hauteur non affichée (±0,3 m). Officiel : <a href="https://maree.info/151" target="_blank" rel="noopener">maree.info</a>.';
@@ -98,36 +146,38 @@ fetch('forecast.json?'+Date.now()).then(r=>r.json()).then(D=>{
  const days=D.days;let sel=days.reduce((b,d,i)=>d.best>days[b].best?i:b,0);
  const draw=()=>{app.textContent='';
   // 5 jours
-  const c1=el('div','card');c1.append(el('h2','','5 prochains jours'));
+  const c1=el('div','card wide');c1.id='previsions';c1.append(el('h2','','5 prochains jours'));
   const hd=el('div','row head');['Jour','Note','Houle (m)','Vent'].forEach(t=>hd.append(el('span','',t)));c1.append(hd);
   days.forEach((d,i)=>{const m=d.slots[1],r=el('div','row');r.style.cursor='pointer';r.onclick=()=>{sel=i;draw();scrollTo(0,0)};
    r.append(el('b','',dname(d.date)));
-   const ring=el('div','ring',d.best.toFixed(1));ring.style.background=COL(d.best);r.append(ring);
+   const rg=el('div','ring',d.best.toFixed(1));ringc(rg,d.best);r.append(rg);
    const hb=el('div');hb.innerHTML=`<div>${m.hs.toFixed(1)} m · ${m.T.toFixed(0)} s</div><div class="bar"><i style="width:${Math.min(m.hs/2,1)*100}%"></i></div>`;r.append(hb);
    const w=el('div');w.innerHTML=`<span style="display:flex;align-items:center;gap:4px">${arrow(m.wdir,REL[m.rel])}${m.kt} nd</span>`;r.append(w);c1.append(r)});
   c1.append(el('div','sub','Note /5 = meilleur des 3 créneaux (10, 13, 16 h). Modèle v0 non calibré.'));
   app.append(c1);
   // graphique
-  const c2=el('div','card');c2.append(el('h2','','Houle toutes les 3 h'));
-  c2.innerHTML+=chart(D.series,days.map(d=>d.date),days[sel].date)+`<div class="legend"><span><b style="background:#2E9E91"></b>Houle (barres, m)</span><span><b style="background:#E08A4A"></b>Période (s)</span><span>Flèche : vent à 13 h</span><span>Zone grisée : jour choisi</span></div>`;
+  const c2=el('div','card wide');c2.id='houle';c2.append(el('h2','','Houle toutes les 3 h'));
+  c2.innerHTML+=chart(D.series,days.map(d=>d.date),days[sel].date)+`<div class="legend"><span><b style="background:#5E8A79"></b>Houle (barres, m)</span><span><b style="background:#B5573A"></b>Période (s)</span><span>Flèche : vent à 13 h</span><span>Zone grisée : jour choisi</span></div>`;
   const lg=el('div','sub');lg.style.marginTop='10px';
-  lg.innerHTML='<b>Couleur = note /5</b> (barres et ronds) :<br>'+[['#1E7F6F','≥ 3,5 très bon'],['#2E9E91','2,5–3,5 bon'],['#D79A12','1,5–2,5 moyen'],['#E08A4A','0,5–1,5 faible'],['#B9B4A8','< 0,5 nul']].map(([c,t])=>`<span style="display:inline-flex;align-items:center;gap:5px;margin:4px 12px 0 0"><i style="width:12px;height:12px;border-radius:50%;background:${c};display:inline-block"></i>${t}</span>`).join('')+'<br><span style="display:block;margin-top:6px">La hauteur de la barre = houle en mètres. Flèche de vent : <b style="color:#2E9E91">vert</b> = de terre (bien), <b style="color:#D79A12">jaune</b> = de côté, <b style="color:#E0533A">rouge</b> = de mer (haché).</span>';
+  lg.innerHTML='<b>Couleur = note /5</b> (barres et ronds) :<br>'+[['#244D50','≥ 3,5 très bon'],['#5E8A79','2,5–3,5 bon'],['#E7BD79','1,5–2,5 moyen'],['#D58B68','0,5–1,5 faible'],['#CFC3AE','< 0,5 nul']].map(([c,t])=>`<span style="display:inline-flex;align-items:center;gap:5px;margin:4px 12px 0 0"><i style="width:12px;height:12px;border-radius:50%;background:${c};display:inline-block"></i>${t}</span>`).join('')+'<br><span style="display:block;margin-top:6px">La hauteur de la barre = houle en mètres. Flèche de vent : <b style="color:#4E8A78">vert</b> = de terre (bien), <b style="color:#C4952F">jaune</b> = de côté, <b style="color:#C0623F">terracotta</b> = de mer (haché).</span>';
   c2.append(lg);app.append(c2);
   // jour choisi
   const d=days[sel],best=d.slots.reduce((b,p)=>p.note>b.note?p:b);
-  const c3=el('div','card');c3.innerHTML=`<h2>${dname(d.date)} · meilleur créneau ${best.h} h</h2><div class="hero"><div class="ring" style="background:${COL(best.note)}">${best.note.toFixed(1)}</div><div><b>${best.hs.toFixed(1)} m à ${best.T.toFixed(0)} s</b><div class="sub">${best.kt} nd ${best.dir} · ${RELT[best.rel]}</div></div></div>`;
+  const c3=el('div','card');c3.id='jour';c3.innerHTML=`<h2>${dname(d.date)} · meilleur créneau ${best.h} h</h2><div class="hero"><div class="ring" style="background:${COL(best.note)};color:${FG(best.note)}">${best.note.toFixed(1)}</div><div><b>${best.hs.toFixed(1)} m à ${best.T.toFixed(0)} s</b><div class="sub">${best.kt} nd ${best.dir} · ${RELT[best.rel]}</div></div></div>`;
   app.append(c3);
-  const c4=el('div','card');c4.append(el('h2','',`Conditions à ${best.h} h · idéal ou pas`));
+  const c4=el('div','card');c4.id='conditions';c4.append(el('h2','',`Conditions à ${best.h} h · idéal ou pas`));
   verdicts(best).forEach(([k,t])=>{const v=el('div','verd');v.innerHTML=`<span class="dot ${k}"></span><span>${t}</span>`;c4.append(v)});app.append(c4);
   const c5=el('div','card');c5.append(el('h2','','Créneaux'));
-  d.slots.forEach(p=>{const r=el('div','row');r.style.gridTemplateColumns='44px 46px 1fr 64px';r.append(el('b','',p.h+' h'));const g=el('div','ring',p.note.toFixed(1));g.style.cssText=`background:${COL(p.note)};width:38px;height:38px;font-size:13px`;r.append(g);r.append(el('span','',`${p.hs.toFixed(1)} m · ${p.T.toFixed(0)} s`));const w=el('div');w.innerHTML=`<span style="display:flex;align-items:center;gap:4px">${arrow(p.wdir,REL[p.rel])}${p.kt} nd</span>`;r.append(w);c5.append(r)});app.append(c5);
-  const ce=el('div','card');ce.append(el('h2','','Eau & combinaison'));
+  d.slots.forEach(p=>{const r=el('div','row');r.style.gridTemplateColumns='44px 46px 1fr 64px';r.append(el('b','',p.h+' h'));const g=el('div','ring',p.note.toFixed(1));g.style.cssText=`background:${COL(p.note)};color:${FG(p.note)};width:38px;height:38px;font-size:13px`;r.append(g);r.append(el('span','',`${p.hs.toFixed(1)} m · ${p.T.toFixed(0)} s`));const w=el('div');w.innerHTML=`<span style="display:flex;align-items:center;gap:4px">${arrow(p.wdir,REL[p.rel])}${p.kt} nd</span>`;r.append(w);c5.append(r)});app.append(c5);
+  const ce=el('div','card');ce.id='eau';ce.append(el('h2','','Eau & combinaison'));
   if(D.sst){const t=D.sst.val;
    const cb=t>=20?['Shorty ou 3/2 léger','']:t>=17?['3/2','']:t>=14?['4/3','']:t>=12?['4/3 intégrale','chaussons 5 mm conseillés, gants et cagoule si vent frais']:t>=10?['5/4','chaussons, gants et cagoule']:['5/4 ou 6/5','chaussons, gants et cagoule obligatoires'];
-   ce.innerHTML+=`<div class="hero"><div class="ring" style="background:var(--sea);font-size:24px;width:72px;height:72px">${t.toFixed(0)}°</div><div><b>${t.toFixed(1)} °C</b><div class="sub">mesurée à la bouée Candhis 05602 (large), il y a ${D.sst.age_h<1?'moins d\'1':Math.round(D.sst.age_h)} h</div></div></div><div style="margin-top:10px"><b>Combinaison conseillée : ${cb[0]}</b>${cb[1]?`<div class="sub">${cb[1]}</div>`:''}<div class="sub" style="margin-top:6px">Barème indicatif des guides, à ajuster selon ton ressenti. L'eau près du Kérou peut différer de la bouée.</div></div>`}
+   ce.innerHTML+=`<div class="hero"><div class="ring" style="background:var(--ocean);color:var(--sand);font-size:24px;width:72px;height:72px">${t.toFixed(0)}°</div><div><b>${t.toFixed(1)} °C</b><div class="sub">mesurée à la bouée Candhis 05602 (large), il y a ${D.sst.age_h<1?'moins d\'1':Math.round(D.sst.age_h)} h</div></div></div><div style="margin-top:10px"><b>Combinaison conseillée : ${cb[0]}</b>${cb[1]?`<div class="sub">${cb[1]}</div>`:''}<div class="sub" style="margin-top:6px">Barème indicatif des guides, à ajuster selon ton ressenti. L'eau près du Kérou peut différer de la bouée.</div></div>`}
   else ce.innerHTML+='<div class="sub">Température de l\'eau indisponible pour le moment.</div>';
   app.append(ce);
   if(D.tide){app.append(tideCard(D.tide,days,sel,i=>{sel=i;draw();document.querySelector('.tabs').scrollIntoView()}))}else{const cm=el('div','card');cm.innerHTML='<h2>Marées</h2><a href="https://maree.info/151" target="_blank" rel="noopener">Voir les marées du Pouldu</a>';app.append(cm)}
-  const c6=el('div','card warn');c6.innerHTML=`<b>À savoir</b><br>Prévision de modèles (ECMWF, GFS, MFWAM), pas une mesure. La note v0 repose sur des hypothèses encore non confirmées par des sessions réelles. <br><br>Mis à jour : ${D.generated_utc.replace('T',' ').replace('Z',' UTC')}`;app.append(c6)};
+  const c6=el('div','card warn wide');c6.innerHTML=`<b>À savoir</b><br>Prévision de modèles (ECMWF, GFS, MFWAM), pas une mesure. La note v0 repose sur des hypothèses encore non confirmées par des sessions réelles. <br><br>Mis à jour : ${D.generated_utc.replace('T',' ').replace('Z',' UTC')}`;app.append(c6)};
+ const bk=days.reduce((b,d,i)=>d.best>days[b].best?i:b,0),bs=days[bk].slots.reduce((b,p)=>p.note>b.note?p:b);
+ document.getElementById('chips').innerHTML=`<span class="chip"><i style="background:${COL(bs.note)}"></i>Meilleur créneau · ${dname(days[bk].date)} ${bs.h} h · <b>${bs.note.toFixed(1)}/5</b></span>`+(D.sst?`<span class="chip"><i style="background:#244D50"></i>Eau · <b>${D.sst.val.toFixed(0)} °C</b></span>`:'');
  draw()}).catch(e=>{document.getElementById('app').textContent='Données indisponibles : '+e});
 </script></body></html>
