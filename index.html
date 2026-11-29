@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F6EBD9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png">
+<title>Le Pouldu — Kérou</title>
+<style>
+:root{--sand:#F6EBD9;--ink:#23424A;--mut:#6F8587;--card:#FFFBF3;--off:#2E9E91;--cr:#D79A12;--on:#E0533A;--sea:#2F7F95}
+*{box-sizing:border-box}body{margin:0;background:var(--sand);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;padding:env(safe-area-inset-top) 0 40px}
+main{max-width:430px;margin:auto;padding:16px 14px}
+h1{margin:6px 0 0;font:700 30px Georgia,serif}h1+p{margin:0 0 14px;color:var(--mut)}
+.card{background:var(--card);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px #23424a14}
+.card h2{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.row{display:grid;grid-template-columns:62px 52px 1fr 64px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #23424a12}
+.row.head{border:0;font-size:11px;color:var(--mut);text-transform:uppercase;padding-top:0}
+.ring{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff}
+.bar{height:10px;border-radius:5px;background:#23424a14;position:relative}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--sea)}
+.sub{font-size:12px;color:var(--mut)}
+.chart{position:relative;height:180px;margin:0 30px 0 30px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.ax{position:absolute;font-size:11px;color:var(--mut)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:34px;flex-wrap:wrap}
+.legend b{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.hero{display:flex;align-items:center;gap:14px}.hero .ring{width:84px;height:84px;font-size:34px}
+.verd{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid #23424a12}
+.dot{width:12px;height:12px;border-radius:50%;margin-top:4px;flex:none}
+.g{background:var(--off)}.a{background:var(--cr)}.r{background:var(--on)}
+.tabs{display:flex;gap:6px;overflow:auto;margin-bottom:10px}.tabs button{border:0;border-radius:14px;padding:7px 12px;background:#23424a12;color:var(--ink);font:inherit}
+.tabs button.on{background:var(--ink);color:#fff}
+.warn{font-size:12.5px;color:var(--mut)}
+</style></head><body><main>
+<h1>Le Pouldu</h1><p>Plage du Kérou · prévision modèles</p>
+<div id="app" class="card">Chargement…</div>
+</main>
+<script>
+const COL=n=>n>=3.5?'#1E7F6F':n>=2.5?'#2E9E91':n>=1.5?'#D79A12':n>=0.5?'#E08A4A':'#B9B4A8';
+const REL={offshore:'var(--off)',cross:'var(--cr)',onshore:'var(--on)'};
+const RELT={offshore:'vent de terre',cross:'vent de côté',onshore:'vent de mer'};
+const JOUR=['dim','lun','mar','mer','jeu','ven','sam'];
+const dname=s=>{const d=new Date(s+'T12:00:00');return JOUR[d.getDay()]+' '+d.getDate()};
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e};
+function arrow(deg,col){return `<svg width="22" height="22" viewBox="-11 -11 22 22" style="transform:rotate(${deg+180}deg)"><path d="M0-9L6 7 0 3-6 7Z" fill="${col}"/></svg>`}
+function verdicts(p){
+ const o=[];const sd=p.sdir,T=p.T;
+ o.push(sd>=235&&sd<=275?['g','Houle bien orientée (ouest)']:sd>=200&&sd<=290?['a','Houle un peu de travers']:['r','Houle mal orientée']);
+ o.push(T>=11?['g',`Période longue (${T.toFixed(0)} s) : vagues puissantes`]:T>=9?['a',`Période moyenne (${T.toFixed(0)} s) : vagues molles`]:['r',`Période courte (${T.toFixed(0)} s) : mer désordonnée`]);
+ o.push(p.face>=0.8&&p.face<=1.7?['g',`Taille idéale (~${p.face.toFixed(1)} m de face)`]:p.face>2.5?['r','Trop gros']:p.face<0.5?['r','Trop petit']:['a',`Taille moyenne (~${p.face.toFixed(1)} m)`]);
+ o.push(p.rel==='offshore'?['g',`Vent de terre ${p.kt} nd : lisse`]:p.rel==='cross'?['a',`Vent de côté ${p.kt} nd : un peu haché`]:['r',`Vent de mer ${p.kt} nd : haché`]);
+ o.push(p.clap<0.3?['g','Mer propre, peu de clapot']:p.clap<0.5?['a','Un peu de clapot']:['r','Clapot marqué : surface désordonnée']);
+ return o}
+function chart(series,days){
+ const W=100,H=100,n=series.length,x=i=>i/(n-1)*W,y=v=>H-Math.min(v,2)/2*H,yt=v=>H-Math.min(v,16)/16*H;
+ const line=(f,k)=>series.map((p,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+f(p[k]).toFixed(2)).join('');
+ let s=`<svg viewBox="0 0 100 100" preserveAspectRatio="none">`;
+ [0,.5,1,1.5,2].forEach(v=>s+=`<line x1="0" x2="100" y1="${y(v)}" y2="${y(v)}" stroke="#23424a1a" vector-effect="non-scaling-stroke"/>`);
+ series.forEach((p,i)=>{const w=W/(n-1)*0.7;s+=`<rect x="${x(i)-w/2}" y="${y(p.hs)}" width="${w}" height="${H-y(p.hs)}" fill="${COL(p.note)}" opacity=".55"/>`});
+ s+=`<path d="${line(yt,'T')}" fill="none" stroke="#E08A4A" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+ let a='';[0,1,2].forEach(v=>a+=`<div class="ax" style="left:-28px;top:calc(${y(v)}% - 8px)">${v} m</div>`);
+ [0,8,16].forEach(v=>a+=`<div class="ax" style="right:-30px;top:calc(${yt(v)}% - 8px);color:#E08A4A">${v} s</div>`);
+ series.forEach((p,i)=>{if(p.h%6===0)a+=`<div class="ax" style="left:calc(${x(i)}% - 8px);top:104%">${p.h}</div>`;
+  if(p.h%6===0&&p.h!==0&&false){}
+  if(p.h===12)a+=`<div style="position:absolute;left:calc(${x(i)}% - 5px);top:calc(104% + 22px);width:10px;height:10px">${arrow(p.wdir,REL[p.rel])}</div>`});
+ days.forEach(d=>{const idx=series.map((p,i)=>p.date===d?i:-1).filter(i=>i>=0);if(!idx.length)return;const m=(x(idx[0])+x(idx[idx.length-1]))/2;
+  a+=`<div class="ax" style="left:calc(${m}% - 20px);top:calc(104% + 20px);font-weight:700;color:var(--ink)">${dname(d)}</div>`});
+ return `<div class="chart">${s}${a}</div>`}
+fetch('forecast.json?'+Date.now()).then(r=>r.json()).then(D=>{
+ const app=document.getElementById('app');app.className='';app.textContent='';
+ const days=D.days;let sel=days.reduce((b,d,i)=>d.best>days[b].best?i:b,0);
+ const draw=()=>{app.textContent='';
+  // 5 jours
+  const c1=el('div','card');c1.append(el('h2','','5 prochains jours'));
+  const hd=el('div','row head');['Jour','Note','Houle (m)','Vent'].forEach(t=>hd.append(el('span','',t)));c1.append(hd);
+  days.forEach((d,i)=>{const m=d.slots[1],r=el('div','row');r.style.cursor='pointer';r.onclick=()=>{sel=i;draw();scrollTo(0,0)};
+   r.append(el('b','',dname(d.date)));
+   const ring=el('div','ring',d.best.toFixed(1));ring.style.background=COL(d.best);r.append(ring);
+   const hb=el('div');hb.innerHTML=`<div>${m.hs.toFixed(1)} m · ${m.T.toFixed(0)} s</div><div class="bar"><i style="width:${Math.min(m.hs/2,1)*100}%"></i></div>`;r.append(hb);
+   const w=el('div');w.innerHTML=`<span style="display:flex;align-items:center;gap:4px">${arrow(m.wdir,REL[m.rel])}${m.kt} nd</span>`;r.append(w);c1.append(r)});
+  c1.append(el('div','sub','Note /5 = meilleur des 3 créneaux (10, 13, 16 h). Modèle v0 non calibré.'));
+  app.append(c1);
+  // graphique
+  const c2=el('div','card');c2.append(el('h2','','Houle toutes les 3 h'));
+  c2.innerHTML+=chart(D.series,days.map(d=>d.date))+`<div class="legend"><span><b style="background:#2E9E91"></b>Houle (barres, m)</span><span><b style="background:#E08A4A"></b>Période (s)</span><span>Flèche : vent à midi</span></div>`;
+  app.append(c2);
+  // jour choisi
+  const d=days[sel],best=d.slots.reduce((b,p)=>p.note>b.note?p:b);
+  const c3=el('div','card');c3.innerHTML=`<h2>${dname(d.date)} · meilleur créneau ${best.h} h</h2><div class="hero"><div class="ring" style="background:${COL(best.note)}">${best.note.toFixed(1)}</div><div><b>${best.hs.toFixed(1)} m à ${best.T.toFixed(0)} s</b><div class="sub">${best.kt} nd ${best.dir} · ${RELT[best.rel]}</div></div></div>`;
+  app.append(c3);
+  const c4=el('div','card');c4.append(el('h2','',`Conditions à ${best.h} h · idéal ou pas`));
+  verdicts(best).forEach(([k,t])=>{const v=el('div','verd');v.innerHTML=`<span class="dot ${k}"></span><span>${t}</span>`;c4.append(v)});app.append(c4);
+  const c5=el('div','card');c5.append(el('h2','','Créneaux'));
+  d.slots.forEach(p=>{const r=el('div','row');r.style.gridTemplateColumns='44px 46px 1fr 64px';r.append(el('b','',p.h+' h'));const g=el('div','ring',p.note.toFixed(1));g.style.cssText=`background:${COL(p.note)};width:38px;height:38px;font-size:13px`;r.append(g);r.append(el('span','',`${p.hs.toFixed(1)} m · ${p.T.toFixed(0)} s`));const w=el('div');w.innerHTML=`<span style="display:flex;align-items:center;gap:4px">${arrow(p.wdir,REL[p.rel])}${p.kt} nd</span>`;r.append(w);c5.append(r)});app.append(c5);
+  const c6=el('div','card warn');c6.innerHTML=`<b>À savoir</b><br>Prévision de modèles (ECMWF, GFS, MFWAM), pas une mesure. La note v0 repose sur des hypothèses encore non confirmées par des sessions réelles. Marée et température de l'eau non affichées ici.<br><br>Mis à jour : ${D.generated_utc.replace('T',' ').replace('Z',' UTC')}`;app.append(c6)};
+ draw()}).catch(e=>{document.getElementById('app').textContent='Données indisponibles : '+e});
+</script></body></html>
