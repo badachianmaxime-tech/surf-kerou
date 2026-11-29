@@ -85,7 +85,9 @@ fetch('forecast.json?'+Date.now()).then(r=>r.json()).then(D=>{
   // graphique
   const c2=el('div','card');c2.append(el('h2','','Houle toutes les 3 h'));
   c2.innerHTML+=chart(D.series,days.map(d=>d.date),days[sel].date)+`<div class="legend"><span><b style="background:#2E9E91"></b>Houle (barres, m)</span><span><b style="background:#E08A4A"></b>Période (s)</span><span>Flèche : vent à 13 h</span><span>Zone grisée : jour choisi</span></div>`;
-  app.append(c2);
+  const lg=el('div','sub');lg.style.marginTop='10px';
+  lg.innerHTML='<b>Couleur = note /5</b> (barres et ronds) :<br>'+[['#1E7F6F','≥ 3,5 très bon'],['#2E9E91','2,5–3,5 bon'],['#D79A12','1,5–2,5 moyen'],['#E08A4A','0,5–1,5 faible'],['#B9B4A8','< 0,5 nul']].map(([c,t])=>`<span style="display:inline-flex;align-items:center;gap:5px;margin:4px 12px 0 0"><i style="width:12px;height:12px;border-radius:50%;background:${c};display:inline-block"></i>${t}</span>`).join('')+'<br><span style="display:block;margin-top:6px">La hauteur de la barre = houle en mètres. Flèche de vent : <b style="color:#2E9E91">vert</b> = de terre (bien), <b style="color:#D79A12">jaune</b> = de côté, <b style="color:#E0533A">rouge</b> = de mer (haché).</span>';
+  c2.append(lg);app.append(c2);
   // jour choisi
   const d=days[sel],best=d.slots.reduce((b,p)=>p.note>b.note?p:b);
   const c3=el('div','card');c3.innerHTML=`<h2>${dname(d.date)} · meilleur créneau ${best.h} h</h2><div class="hero"><div class="ring" style="background:${COL(best.note)}">${best.note.toFixed(1)}</div><div><b>${best.hs.toFixed(1)} m à ${best.T.toFixed(0)} s</b><div class="sub">${best.kt} nd ${best.dir} · ${RELT[best.rel]}</div></div></div>`;
@@ -94,6 +96,13 @@ fetch('forecast.json?'+Date.now()).then(r=>r.json()).then(D=>{
   verdicts(best).forEach(([k,t])=>{const v=el('div','verd');v.innerHTML=`<span class="dot ${k}"></span><span>${t}</span>`;c4.append(v)});app.append(c4);
   const c5=el('div','card');c5.append(el('h2','','Créneaux'));
   d.slots.forEach(p=>{const r=el('div','row');r.style.gridTemplateColumns='44px 46px 1fr 64px';r.append(el('b','',p.h+' h'));const g=el('div','ring',p.note.toFixed(1));g.style.cssText=`background:${COL(p.note)};width:38px;height:38px;font-size:13px`;r.append(g);r.append(el('span','',`${p.hs.toFixed(1)} m · ${p.T.toFixed(0)} s`));const w=el('div');w.innerHTML=`<span style="display:flex;align-items:center;gap:4px">${arrow(p.wdir,REL[p.rel])}${p.kt} nd</span>`;r.append(w);c5.append(r)});app.append(c5);
-  const c6=el('div','card warn');c6.innerHTML=`<b>À savoir</b><br>Prévision de modèles (ECMWF, GFS, MFWAM), pas une mesure. La note v0 repose sur des hypothèses encore non confirmées par des sessions réelles. Marée et température de l'eau non affichées ici.<br><br>Mis à jour : ${D.generated_utc.replace('T',' ').replace('Z',' UTC')}`;app.append(c6)};
+  const ce=el('div','card');ce.append(el('h2','','Eau & combinaison'));
+  if(D.sst){const t=D.sst.val;
+   const cb=t>=20?['Shorty ou 3/2 léger','']:t>=17?['3/2','']:t>=14?['4/3','']:t>=12?['4/3 intégrale','chaussons 5 mm conseillés, gants et cagoule si vent frais']:t>=10?['5/4','chaussons, gants et cagoule']:['5/4 ou 6/5','chaussons, gants et cagoule obligatoires'];
+   ce.innerHTML+=`<div class="hero"><div class="ring" style="background:var(--sea);font-size:24px;width:72px;height:72px">${t.toFixed(0)}°</div><div><b>${t.toFixed(1)} °C</b><div class="sub">mesurée à la bouée Candhis 05602 (large), il y a ${D.sst.age_h<1?'moins d\'1':Math.round(D.sst.age_h)} h</div></div></div><div style="margin-top:10px"><b>Combinaison conseillée : ${cb[0]}</b>${cb[1]?`<div class="sub">${cb[1]}</div>`:''}<div class="sub" style="margin-top:6px">Barème indicatif des guides, à ajuster selon ton ressenti. L'eau près du Kérou peut différer de la bouée.</div></div>`}
+  else ce.innerHTML+='<div class="sub">Température de l\'eau indisponible pour le moment.</div>';
+  app.append(ce);
+  const cm=el('div','card');cm.innerHTML='<h2>Marées</h2><div class="sub" style="margin-bottom:8px">Horaires et coefficients : source maree.info (SHOM), non republiés ici.</div><a href="https://maree.info/151" target="_blank" rel="noopener" style="display:block;text-align:center;padding:10px;border-radius:14px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600">Voir les marées du Pouldu →</a>';app.append(cm);
+  const c6=el('div','card warn');c6.innerHTML=`<b>À savoir</b><br>Prévision de modèles (ECMWF, GFS, MFWAM), pas une mesure. La note v0 repose sur des hypothèses encore non confirmées par des sessions réelles. <br><br>Mis à jour : ${D.generated_utc.replace('T',' ').replace('Z',' UTC')}`;app.append(c6)};
  draw()}).catch(e=>{document.getElementById('app').textContent='Données indisponibles : '+e});
 </script></body></html>
