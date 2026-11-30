@@ -90,6 +90,33 @@ body.tab-map #home-list,body.tab-list #home-map{display:none}
 .pin b{font:800 12px var(--disp);letter-spacing:.06em;text-transform:uppercase;background:var(--paper);color:var(--ocean);border-radius:8px;padding:2px 7px;box-shadow:0 2px 8px #244D5044;white-space:nowrap}
 .pin small{font:600 11px var(--body);color:var(--ocean);background:#FBF4E6cc;border-radius:7px;padding:0 6px}
 .mapcap{position:absolute;left:12px;top:10px;z-index:500;font:italic 700 17px var(--disp);color:var(--ocean);pointer-events:none;text-shadow:0 1px 0 #F4E9D8aa}
+
+body.tab-charts #home-list,body.tab-charts #home-map{display:none}
+body:not(.tab-charts) #home-charts{display:none}
+body.tab-charts #seg-charts{background:var(--ocean);color:var(--sand)}
+.ctl{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:0 2px 10px}
+.ctl-l{font:700 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);min-width:58px}
+.lay,.bs{border:1px solid var(--line);background:transparent;color:var(--ocean);border-radius:999px;padding:8px 14px;min-height:38px;font:600 13px var(--body);cursor:pointer}
+.lay.on,.bs.on{background:var(--ocean);color:var(--sand);border-color:var(--ocean)}
+#cmap{height:min(62vh,560px);border-radius:26px;border:1px solid var(--line);overflow:hidden;box-shadow:0 10px 26px -14px #244D5066;isolation:isolate;background:#A8C2B5}
+.tbar{display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:8px 16px 8px 8px;margin-top:12px}
+#tplay{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--terra);color:var(--ocean);font-size:16px;cursor:pointer}
+#tslider{flex:1;min-width:0;accent-color:var(--ocean);height:34px}
+.tlabel{flex:none;font:700 13px var(--body);min-width:92px;text-align:right}
+.gm{position:relative;width:0;height:0;transform:scale(var(--s,1))}
+.gm>*{position:absolute;display:none;pointer-events:none}
+.gm .pw{width:42px;height:42px;left:-21px;top:-21px;border-radius:50%;background:var(--pc,#CFC3AE);opacity:.55}
+.gm .sw{width:34px;height:34px;left:-17px;top:-17px;transform-origin:50% 50%}
+.gm .pe{left:-14px;top:9px;width:28px;text-align:center;font:700 10px var(--body);color:var(--ocean);background:#FBF4E6dd;border-radius:6px}
+.gm .wd{width:22px;height:22px;left:4px;top:-30px}
+.gm .wn{left:25px;top:-26px;font:700 10px var(--body);color:var(--ocean);background:#FBF4E6dd;border-radius:6px;padding:0 3px}
+#cmap.l-pw .gm .pw,#cmap.l-sw .gm .sw,#cmap.l-pe .gm .pe,#cmap.l-wd .gm .wd,#cmap.l-wd .gm .wn{display:block}
+.gm-hit{position:absolute;left:-20px;top:-20px;width:40px;height:40px;pointer-events:auto;cursor:pointer;display:block!important}
+.leaflet-popup-content-wrapper{background:var(--paper);color:var(--ocean);border-radius:16px;box-shadow:0 8px 22px #244D5055}
+.leaflet-popup-tip{background:var(--paper)}
+.leaflet-popup-content{font:13px/1.4 var(--body);margin:12px 14px}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 10px;font-size:12.5px;color:var(--mut)}
+.lgd i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <header class="top"><svg class="art am" viewBox="0 0 430 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -112,8 +139,16 @@ body.tab-map #home-list,body.tab-list #home-map{display:none}
 <path d="M0 270 Q90 258 180 270 T360 270 T540 270 T720 270 T900 270 T1080 270 V290 H0Z" fill="#1B3C3F"/>
 </svg><div class="brand"><div class="row1"><img src="logo.png?v=3" alt="Wild Blue"><small>Wild Blue</small><a id="back" class="back" href="#/">‹ Spots</a></div><h1 id="h1">Kérou</h1></div></header>
 <main id="view-home" class="wrap">
-<div class="seg" role="tablist"><a href="#/" id="seg-list" role="tab">Liste</a><a href="#/carte" id="seg-map" role="tab">Carte</a></div>
+<div class="seg" role="tablist"><a href="#/" id="seg-list" role="tab">Liste</a><a href="#/carte" id="seg-map" role="tab">Carte</a><a href="#/charts" id="seg-charts" role="tab">Charts</a></div>
 <div id="home-map"><div id="fmap" aria-label="Carte de France des spots"></div><p class="sub" style="margin:10px 4px 0">Touche un spot pour ouvrir ses prévisions. Fond de carte dessiné pour l'appli à partir de Natural Earth (domaine public).</p></div>
+<div id="home-charts">
+<div class="ctl"><span class="ctl-l">Couches</span>
+<button class="lay on" data-l="sw">Houle</button><button class="lay on" data-l="pw">Puissance</button><button class="lay" data-l="pe">Période</button><button class="lay" data-l="wd">Vent</button></div>
+<div class="ctl"><span class="ctl-l">Fond</span><button class="bs on" data-b="ill">Illustré</button><button class="bs" data-b="osm">OpenStreetMap</button></div>
+<div id="cmap" class="l-sw l-pw" aria-label="Carte de la houle et du vent"></div>
+<div class="tbar"><button id="tplay" aria-label="Lecture">▶</button><input type="range" id="tslider" min="0" max="0" value="0" aria-label="Heure de prévision"><div id="tlabel" class="tlabel">—</div></div>
+<div class="card" id="clegend" style="margin-top:12px">Chargement des données…</div>
+</div>
 <div class="spots" id="home-list">
 <a class="spot" href="#/kerou" aria-label="Ouvrir Kérou">
 <svg class="thumb" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#F4E9D8"/><circle cx="78" cy="52" r="26" fill="#E7BD79"/><rect x="52" y="52" width="52" height="14" fill="#D58B68"/><rect x="52" y="58" width="52" height="2" fill="#F4E9D8"/><path d="M0 70 Q15 62 30 70 T60 70 T90 70 T120 70 V120 H0Z" fill="#8CA99A"/><path d="M0 88 Q18 78 36 88 T72 88 T108 88 T144 88 V120 H0Z" fill="#5E8A79"/><path d="M0 104 Q22 94 44 104 T88 104 T132 104 V120 H0Z" fill="#244D50"/></svg>
@@ -238,30 +273,97 @@ fetch('forecast.json?'+Date.now()).then(r=>r.json()).then(D=>{
 
 
 const SPOTS=[{id:'kerou',name:'Kérou',lat:47.775,lon:-3.55}];
-let FM=null,SUM=null;
+let FM=null,SUM=null,CM=null;
 function pinHtml(sp){const s=SUM&&SUM[sp.id];return `<div class="pin" style="--ring:${s?s.col:'#244D50'}"><span class="sun"></span><b>${sp.name}</b>${s?`<small>${s.txt}</small>`:''}</div>`}
 function refreshPins(){if(!FM)return;FM.markers.forEach(({m,sp})=>m.setIcon(L.divIcon({className:'',html:pinHtml(sp),iconSize:[0,0]})))}
+function spotPin(sp,map,onclick){return L.marker([sp.lat,sp.lon],{icon:L.divIcon({className:'',html:pinHtml(sp),iconSize:[0,0]}),keyboard:true,title:sp.name,zIndexOffset:1000}).addTo(map).on('click',onclick)}
+let LAND=null;
+async function landLayers(map){
+ if(!LAND)LAND=await (await fetch('vendor/land.json')).json();const D=LAND;
+ const g=L.layerGroup();
+ [[30,.10],[20,.16],[11,.26],[5,.45]].forEach(([w,o])=>g.addLayer(L.geoJSON(D.land,{interactive:false,style:{fill:false,color:'#F4E9D8',weight:w,opacity:o,lineJoin:'round'}})));
+ g.addLayer(L.geoJSON(D.land,{interactive:false,style:{fillColor:'#EADFC8',fillOpacity:1,color:'#B79B73',weight:.8}}));
+ const fr=L.geoJSON(D.france,{interactive:false,style:{fillColor:'#F7E6C0',fillOpacity:1,color:'#C98862',weight:1.3}});g.addLayer(fr);
+ g.addTo(map);
+ const svg=map.getRenderer(fr)._container;
+ if(!svg.querySelector('#dots')){const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');defs.innerHTML='<pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#D58B68" opacity=".45"/></pattern>';svg.prepend(defs)}
+ g.addLayer(L.geoJSON(D.france,{interactive:false,style:{fillColor:'url(#dots)',fillOpacity:1,stroke:false}}));
+ return g}
 async function initFranceMap(){
  if(FM){FM.map.invalidateSize();return}
  if(typeof L==='undefined'){document.getElementById('fmap').textContent='Carte indisponible.';return}
  const map=L.map('fmap',{zoomControl:false,attributionControl:false,minZoom:5,maxZoom:9,zoomSnap:.25,maxBounds:[[37,-14],[56,14]],maxBoundsViscosity:.8,tap:true});
  map.fitBounds([[41.0,-5.8],[51.4,9.9]]);L.control.zoom({position:'bottomright'}).addTo(map);FM={map,markers:[]};window._fm=FM;
- try{
-  const D=await (await fetch('vendor/land.json')).json();
-  const rip=(w,o)=>L.geoJSON(D.land,{interactive:false,style:{fill:false,color:'#F4E9D8',weight:w,opacity:o,lineJoin:'round'}}).addTo(map);
-  rip(30,.10);rip(20,.16);rip(11,.26);rip(5,.45);
-  L.geoJSON(D.land,{interactive:false,style:{fillColor:'#EADFC8',fillOpacity:1,color:'#B79B73',weight:.8}}).addTo(map);
-  const fr=L.geoJSON(D.france,{interactive:false,style:{fillColor:'#F7E6C0',fillOpacity:1,color:'#C98862',weight:1.3}}).addTo(map);
-  // motif de petits points sur la France (SVG pattern)
-  const svg=map.getRenderer(fr)._container,ns='http://www.w3.org/2000/svg';
-  const defs=document.createElementNS(ns,'defs');defs.innerHTML='<pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#D58B68" opacity=".45"/></pattern>';svg.prepend(defs);
-  L.geoJSON(D.france,{interactive:false,style:{fillColor:'url(#dots)',fillOpacity:1,stroke:false}}).addTo(map);
- }catch(e){document.getElementById('fmap').insertAdjacentHTML('beforeend','<div class="sub" style="position:absolute;z-index:600;left:12px;bottom:10px">Fond de carte indisponible.</div>')}
- SPOTS.forEach(sp=>{const m=L.marker([sp.lat,sp.lon],{icon:L.divIcon({className:'',html:pinHtml(sp),iconSize:[0,0]}),keyboard:true,title:sp.name}).addTo(map);m.on('click',()=>{location.hash='#/'+sp.id});FM.markers.push({m,sp})});
+ try{await landLayers(map)}catch(e){document.getElementById('fmap').insertAdjacentHTML('beforeend','<div class="sub" style="position:absolute;z-index:600;left:12px;bottom:10px">Fond de carte indisponible.</div>')}
+ SPOTS.forEach(sp=>{const m=spotPin(sp,map,()=>{location.hash='#/'+sp.id});FM.markers.push({m,sp})});
  document.getElementById('fmap').insertAdjacentHTML('beforeend','<div class="mapcap">France · mes spots</div>');
  refreshPins()}
+
+/* ---------- CHARTS : houle et vent sur carte (Open-Meteo, sans clé) ---------- */
+const GLAT=[46.75,47,47.25,47.5,47.75,48,48.25],GLON=[-5,-4.75,-4.5,-4.25,-4,-3.75,-3.5,-3.25,-3,-2.75,-2.5,-2.25];
+const PW_COL=p=>p<5?'#CFC3AE':p<15?'#8CA99A':p<30?'#E7BD79':p<60?'#D58B68':'#8E3F29';
+const WD_COL=k=>k<8?'#8CA99A':k<15?'#E7BD79':k<25?'#D58B68':'#8E3F29';
+const pwr=(h,t)=>0.49*h*h*t;           // kW/m, approximation 0,49·Hs²·T [calculé]
+const COMP16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
+const cdir=d=>COMP16[Math.round(d/22.5)%16];
+const arrowSvg=(cls,col,stroke)=>`<svg class="${cls}" viewBox="-12 -12 24 24"><path d="M0-10 L6 4 L1.6 2 L1.6 10 L-1.6 10 L-1.6 2 L-6 4Z" fill="${col}" stroke="${stroke||'#244D50'}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+async function loadGrid(){
+ const pts=[];GLAT.forEach(a=>GLON.forEach(b=>pts.push([a,b])));
+ const la=pts.map(p=>p[0]).join(','),lo=pts.map(p=>p[1]).join(',');
+ const key='wb_grid_v1';try{const c=JSON.parse(sessionStorage.getItem(key)||'null');if(c&&Date.now()-c.t<30*60*1000)return c.d}catch(e){}
+ const um=`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&hourly=swell_wave_height,swell_wave_direction,swell_wave_period,wave_height,wave_direction,wave_period&timezone=UTC&forecast_days=5`;
+ const uw=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=kn&timezone=UTC&forecast_days=5`;
+ const get=async u=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),25000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}};
+ const [m,w]=await Promise.allSettled([get(um),get(uw)]);
+ if(m.status!=='fulfilled'&&w.status!=='fulfilled')throw new Error('sources injoignables');
+ const times=(m.value||w.value)[0].hourly.time;
+ const cells=pts.map((p,i)=>({lat:p[0],lon:p[1],m:m.value?m.value[i].hourly:null,w:w.value?w.value[i].hourly:null}));
+ const d={times,cells,okM:m.status==='fulfilled',okW:w.status==='fulfilled'};
+ try{sessionStorage.setItem(key,JSON.stringify({t:Date.now(),d}))}catch(e){}
+ return d}
+const fmtT=iso=>{const d=new Date(iso+'Z');return new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(d).replace(':','h')};
+async function initCharts(){
+ if(CM){CM.map.invalidateSize();return}
+ const box=document.getElementById('cmap'),leg=document.getElementById('clegend');
+ if(typeof L==='undefined'){box.textContent='Carte indisponible.';return}
+ const map=L.map('cmap',{zoomControl:false,attributionControl:false,minZoom:7.5,maxZoom:10,zoomSnap:.25,maxBounds:[[46.2,-5.9],[48.8,-1.2]],maxBoundsViscosity:.8,tap:true});
+ map.fitBounds([[46.7,-5.1],[48.3,-2.15]],{padding:[4,4]});const sc=()=>box.style.setProperty('--s',Math.max(.5,Math.min(1.1,.35*(map.getZoom()-6.2))).toFixed(2));sc();map.on('zoomend',sc);L.control.zoom({position:'bottomright'}).addTo(map);
+ CM={map,cells:[],step:0,base:{}};
+ const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:10,attribution:'© OpenStreetMap'});
+ try{CM.base.ill=await landLayers(map)}catch(e){}
+ CM.base.osm=osm;
+ document.querySelectorAll('.bs').forEach(b=>b.onclick=()=>{document.querySelectorAll('.bs').forEach(x=>x.classList.toggle('on',x===b));const k=b.dataset.b;Object.entries(CM.base).forEach(([n,l])=>{if(n===k)l.addTo(map);else map.removeLayer(l)});box.style.background=k==='osm'?'#d4dadc':'#A8C2B5'});
+ document.querySelectorAll('.lay').forEach(b=>b.onclick=()=>{b.classList.toggle('on');box.classList.toggle('l-'+b.dataset.l,b.classList.contains('on'))});
+ spotPin(SPOTS[0],map,()=>{location.hash='#/kerou'});
+ let D;try{D=await loadGrid()}catch(e){leg.innerHTML='Données de houle et de vent indisponibles pour le moment ('+e.message+'). Réessaie plus tard.';return}
+ CM.D=D;
+ D.cells.forEach(c=>{const ic=L.divIcon({className:'',iconSize:[0,0],html:`<div class="gm"><i class="pw"></i>${arrowSvg('sw','#244D50')}<span class="pe"></span>${arrowSvg('wd','#E7BD79')}<span class="wn"></span><i class="gm-hit"></i></div>`});
+  const m=L.marker([c.lat,c.lon],{icon:ic,keyboard:false}).addTo(map);const e=m.getElement();
+  CM.cells.push({c,m,el:e,pw:e.querySelector('.pw'),sw:e.querySelector('.sw'),pe:e.querySelector('.pe'),wd:e.querySelector('.wd'),wn:e.querySelector('.wn')});
+  m.on('click',()=>{const v=CM.cells.find(x=>x.m===m).v;if(!v)return;m.bindPopup(v.pop,{closeButton:false,offset:[0,-6]}).openPopup()})});
+ // pas de 3 h, a partir de maintenant
+ const steps=[];D.times.forEach((t,i)=>{if(+t.slice(11,13)%3===0)steps.push(i)});
+ const now=Date.now();let first=steps.findIndex(i=>new Date(D.times[i]+'Z').getTime()>=now-3*3600e3);if(first<0)first=0;
+ CM.steps=steps;const sl=document.getElementById('tslider');sl.max=steps.length-1;sl.value=first;
+ const draw=k=>{const hi=steps[k];CM.step=k;document.getElementById('tlabel').textContent=fmtT(D.times[hi]);
+  CM.cells.forEach(o=>{const m=o.c.m,w=o.c.w;let h=m?(m.swell_wave_height[hi]):null,T=m?m.swell_wave_period[hi]:null,dr=m?m.swell_wave_direction[hi]:null,src='houle';
+   if(h==null&&m&&m.wave_height[hi]!=null){h=m.wave_height[hi];T=m.wave_period[hi];dr=m.wave_direction[hi];src='mer totale'}
+   const ws=w?w.wind_speed_10m[hi]:null,wdr=w?w.wind_direction_10m[hi]:null;const v={};
+   if(h!=null&&T!=null&&dr!=null){const P=pwr(h,T);o.el.style.setProperty('--pc',PW_COL(P));o.pw.style.display='';o.sw.style.display='';
+    o.sw.style.transform=`rotate(${dr+180}deg) scale(${(0.7+Math.min(P,80)/80*0.7).toFixed(2)})`;o.sw.querySelector('path').setAttribute('fill',PW_COL(P));o.pe.textContent=T.toFixed(0)+' s';
+    v.pop=`<b>${h.toFixed(1)} m · ${T.toFixed(0)} s</b> (${src})<br>Vient de ${cdir(dr)} (${Math.round(dr)}°)<br>Puissance ≈ ${P.toFixed(0)} kW/m`+(ws!=null?`<br>Vent ${ws.toFixed(0)} nd de ${cdir(wdr)}`:'')}
+   else{o.pw.style.setProperty('display','none','important');o.sw.style.setProperty('display','none','important');o.pe.style.setProperty('display','none','important');v.pop=ws!=null?`Terre ou hors modèle de houle<br>Vent ${ws.toFixed(0)} nd de ${cdir(wdr)}`:null}
+   if(h!=null&&T!=null&&dr!=null){o.pw.style.removeProperty('display');o.sw.style.removeProperty('display');o.pe.style.removeProperty('display')}
+   if(ws!=null){o.wd.style.transform=`rotate(${wdr+180}deg) scale(${(0.7+Math.min(ws,35)/35*0.6).toFixed(2)})`;o.wd.querySelector('path').setAttribute('fill',WD_COL(ws));o.wn.textContent=ws.toFixed(0)}
+   o.v=v})};
+ sl.oninput=()=>draw(+sl.value);draw(first);
+ let timer=null;const pb=document.getElementById('tplay');pb.onclick=()=>{if(timer){clearInterval(timer);timer=null;pb.textContent='▶';return}pb.textContent='❚❚';timer=setInterval(()=>{let k=(+sl.value+1)%steps.length;sl.value=k;draw(k)},700)};
+ leg.innerHTML=`<b>Comment lire la carte</b><div class="lgd" style="margin-top:8px"><span>Flèche de houle : va <b>vers</b> où elle se dirige, longueur et couleur = puissance</span></div>
+ <div class="lgd">Puissance (kW/m) : ${[['#CFC3AE','< 5'],['#8CA99A','5–15'],['#E7BD79','15–30'],['#D58B68','30–60'],['#8E3F29','> 60']].map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>
+ <div class="lgd">Vent (nœuds) : ${[['#8CA99A','< 8'],['#E7BD79','8–15'],['#D58B68','15–25'],['#8E3F29','> 25']].map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>
+ <div class="sub">Touche un point pour le détail. Les chiffres de la période (en s) s'activent avec « Période ».<br>Sources : Open-Meteo (marine + vent), modèle brut <b>non validé</b> par nos mesures de bouée ; ce n'est pas la même chaîne que la note du Kérou. Puissance ≈ 0,49 × H² × T [calculé, approximation]. ${D.okM?'':'⚠ Houle indisponible. '}${D.okW?'':'⚠ Vent indisponible. '}Fond : Natural Earth ou © OpenStreetMap.</div>`}
 (()=>{const h1=document.getElementById('h1');let pending=null;
- const route=()=>{const home=!location.hash.startsWith('#/kerou'),map=location.hash==='#/carte';document.body.classList.toggle('home',home);document.body.classList.toggle('tab-map',home&&map);document.body.classList.toggle('tab-list',home&&!map);if(home&&map)setTimeout(initFranceMap,30);
+ const route=()=>{const home=!location.hash.startsWith('#/kerou'),map=location.hash==='#/carte',charts=location.hash==='#/charts';document.body.classList.toggle('home',home);document.body.classList.toggle('tab-map',home&&map);document.body.classList.toggle('tab-charts',home&&charts);document.body.classList.toggle('tab-list',home&&!map&&!charts);if(home&&map)setTimeout(initFranceMap,30);if(home&&charts)setTimeout(initCharts,30);
   h1.textContent=home?'Spots':'Kérou';document.title=home?'Wild Blue — Spots':'Kérou — Wild Blue';
   if(pending){const t=document.getElementById(pending);pending=null;if(t&&!home)setTimeout(()=>t.scrollIntoView({behavior:'smooth'}),30);}else scrollTo(0,0)};
  document.querySelectorAll('nav a[data-t]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.getElementById(a.dataset.t);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}));
