@@ -5,6 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" href="icon-192.png?v=3"><link rel="apple-touch-icon" href="icon-180.png?v=3">
 <title>Kérou — Wild Blue</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
 <style>
 :root{--sand:#F4E9D8;--paper:#FBF4E6;--ocean:#244D50;--sage:#8CA99A;--terra:#D58B68;--sun:#E7BD79;--ink:#244D50;--mut:#55706D;--line:#244D5018;
 --disp:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -73,6 +74,22 @@ a.spot:hover,a.spot:focus-visible{transform:translateY(-2px);box-shadow:0 14px 2
 .spot.soon{border-style:dashed;background:transparent;box-shadow:none;padding:18px 20px;color:var(--mut)}
 .spot.soon .spot-name{font-size:18px}
 @media(min-width:860px){.spots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.seg{display:inline-flex;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px;margin:22px 0 14px}
+.seg a{padding:9px 20px;border-radius:999px;font:700 14px var(--body);text-decoration:none;color:var(--ocean);min-height:40px;display:grid;place-items:center}
+body.tab-list #seg-list,body.tab-map #seg-map{background:var(--ocean);color:var(--sand)}
+body.tab-map #home-list,body.tab-list #home-map{display:none}
+#home-list{margin-top:0}
+#fmap{height:min(68vh,600px);border-radius:26px;border:1px solid var(--line);overflow:hidden;box-shadow:0 10px 26px -14px #244D5066;isolation:isolate;background:#A8C2B5}
+.leaflet-container{font-family:var(--body);background:#A8C2B5}
+.leaflet-control-zoom{border:0!important;box-shadow:0 4px 14px #244D5044!important}
+.leaflet-control-zoom a{background:var(--paper)!important;color:var(--ocean)!important;border-color:var(--line)!important;width:38px!important;height:38px!important;line-height:38px!important;font-size:20px!important}
+.pin{display:flex;flex-direction:column;align-items:center;gap:3px;width:90px;margin-left:-45px;margin-top:-22px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pin .sun{width:42px;height:42px;border-radius:50%;background:var(--sun);border:3px solid var(--ring,#244D50);box-shadow:0 4px 12px #244D5066;position:relative;overflow:hidden}
+.pin .sun::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(var(--terra) 0 30%,transparent 30% 42%,var(--terra) 42% 66%,transparent 66% 78%,var(--terra) 78%)}
+.pin b{font:800 12px var(--disp);letter-spacing:.06em;text-transform:uppercase;background:var(--paper);color:var(--ocean);border-radius:8px;padding:2px 7px;box-shadow:0 2px 8px #244D5044;white-space:nowrap}
+.pin small{font:600 11px var(--body);color:var(--ocean);background:#FBF4E6cc;border-radius:7px;padding:0 6px}
+.mapcap{position:absolute;left:12px;top:10px;z-index:500;font:italic 700 17px var(--disp);color:var(--ocean);pointer-events:none;text-shadow:0 1px 0 #F4E9D8aa}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <header class="top"><svg class="art am" viewBox="0 0 430 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -95,7 +112,9 @@ a.spot:hover,a.spot:focus-visible{transform:translateY(-2px);box-shadow:0 14px 2
 <path d="M0 270 Q90 258 180 270 T360 270 T540 270 T720 270 T900 270 T1080 270 V290 H0Z" fill="#1B3C3F"/>
 </svg><div class="brand"><div class="row1"><img src="logo.png?v=3" alt="Wild Blue"><small>Wild Blue</small><a id="back" class="back" href="#/">‹ Spots</a></div><h1 id="h1">Kérou</h1></div></header>
 <main id="view-home" class="wrap">
-<div class="spots">
+<div class="seg" role="tablist"><a href="#/" id="seg-list" role="tab">Liste</a><a href="#/carte" id="seg-map" role="tab">Carte</a></div>
+<div id="home-map"><div id="fmap" aria-label="Carte de France des spots"></div><p class="sub" style="margin:10px 4px 0">Touche un spot pour ouvrir ses prévisions. Fond de carte dessiné pour l'appli à partir de Natural Earth (domaine public).</p></div>
+<div class="spots" id="home-list">
 <a class="spot" href="#/kerou" aria-label="Ouvrir Kérou">
 <svg class="thumb" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#F4E9D8"/><circle cx="78" cy="52" r="26" fill="#E7BD79"/><rect x="52" y="52" width="52" height="14" fill="#D58B68"/><rect x="52" y="58" width="52" height="2" fill="#F4E9D8"/><path d="M0 70 Q15 62 30 70 T60 70 T90 70 T120 70 V120 H0Z" fill="#8CA99A"/><path d="M0 88 Q18 78 36 88 T72 88 T108 88 T144 88 V120 H0Z" fill="#5E8A79"/><path d="M0 104 Q22 94 44 104 T88 104 T132 104 V120 H0Z" fill="#244D50"/></svg>
 <div class="spot-body"><div class="spot-name">Kérou</div><div class="spot-sub">Le Pouldu · Finistère</div><div id="spotnow" class="spot-now sub">Chargement des conditions…</div></div>
@@ -109,6 +128,7 @@ a.spot:hover,a.spot:focus-visible{transform:translateY(-2px);box-shadow:0 14px 2
 <div id="app"><div class="card wide">Chargement…</div></div>
 </div></div>
 <button class="totop" id="totop" aria-label="Remonter en haut de la page" title="Haut de page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button><nav aria-label="Navigation"><a href="#/kerou" data-t="previsions">Prévisions</a><a href="#/kerou" data-t="houle">Houle</a><a href="#/kerou" data-t="conditions">Conditions</a><a href="#/kerou" data-t="marees">Marées</a><a href="#/kerou" data-t="eau">Eau</a></nav>
+<script src="vendor/leaflet.js"></script>
 <script>
 const COL=n=>n>=3.5?'#244D50':n>=2.5?'#5E8A79':n>=1.5?'#E7BD79':n>=0.5?'#D58B68':'#CFC3AE';
 const FG=n=>n>=2.5?'#F4E9D8':'#244D50';
@@ -209,14 +229,39 @@ fetch('forecast.json?'+Date.now()).then(r=>r.json()).then(D=>{
   const c6=el('div','card warn wide');c6.innerHTML=`<b>À savoir</b><br>Prévision de modèles (ECMWF, GFS, MFWAM), pas une mesure. La note v0 repose sur des hypothèses encore non confirmées par des sessions réelles. <br><br>Mis à jour : ${D.generated_utc.replace('T',' ').replace('Z',' UTC')}`;app.append(c6)};
  const bk=days.reduce((b,d,i)=>d.best>days[b].best?i:b,0),bs=days[bk].slots.reduce((b,p)=>p.note>b.note?p:b);
  document.getElementById('chips').innerHTML=`<span class="chip"><i style="background:${COL(bs.note)}"></i>Meilleur créneau · ${dname(days[bk].date)} ${bs.h} h · <b>${bs.note.toFixed(1)}/5</b></span>`+(D.sst?`<span class="chip"><i style="background:#244D50"></i>Eau · <b>${D.sst.val.toFixed(0)} °C</b></span>`:'');
+ SUM={kerou:{col:COL(days[0].best),txt:days[0].best.toFixed(1)+'/5 · '+days[0].slots[1].hs.toFixed(1)+' m'}};refreshPins();
  const m0=days[0].slots[1];const bsn=document.getElementById('spotnow');
  if(bsn){bsn.innerHTML=`<span class="ring" style="width:40px;height:40px;font-size:14px;background:${COL(days[0].best)};color:${FG(days[0].best)}">${days[0].best.toFixed(1)}</span><span><b style="color:var(--ink)">${dname(days[0].date)} · ${m0.hs.toFixed(1)} m · ${m0.T.toFixed(0)} s</b><br><span style="display:inline-flex;align-items:center;gap:3px;vertical-align:middle">${arrow(m0.wdir,REL[m0.rel])}${m0.kt} nd</span> · meilleur créneau ${dname(days[bk].date)} ${bs.h} h, ${bs.note.toFixed(1)}/5</span>`;bsn.className='spot-now sub'}
  draw()}).catch(e=>{document.getElementById('app').textContent='Données indisponibles : '+e;const n=document.getElementById('spotnow');if(n)n.textContent='Conditions indisponibles pour le moment.'});
 
 (()=>{const b=document.getElementById('totop');const t=()=>b.classList.toggle('on',scrollY>450);addEventListener('scroll',t,{passive:true});t();b.onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})})();
 
+
+const SPOTS=[{id:'kerou',name:'Kérou',lat:47.775,lon:-3.55}];
+let FM=null,SUM=null;
+function pinHtml(sp){const s=SUM&&SUM[sp.id];return `<div class="pin" style="--ring:${s?s.col:'#244D50'}"><span class="sun"></span><b>${sp.name}</b>${s?`<small>${s.txt}</small>`:''}</div>`}
+function refreshPins(){if(!FM)return;FM.markers.forEach(({m,sp})=>m.setIcon(L.divIcon({className:'',html:pinHtml(sp),iconSize:[0,0]})))}
+async function initFranceMap(){
+ if(FM){FM.map.invalidateSize();return}
+ if(typeof L==='undefined'){document.getElementById('fmap').textContent='Carte indisponible.';return}
+ const map=L.map('fmap',{zoomControl:false,attributionControl:false,minZoom:5,maxZoom:9,zoomSnap:.25,maxBounds:[[37,-14],[56,14]],maxBoundsViscosity:.8,tap:true});
+ map.fitBounds([[41.0,-5.8],[51.4,9.9]]);L.control.zoom({position:'bottomright'}).addTo(map);FM={map,markers:[]};window._fm=FM;
+ try{
+  const D=await (await fetch('vendor/land.json')).json();
+  const rip=(w,o)=>L.geoJSON(D.land,{interactive:false,style:{fill:false,color:'#F4E9D8',weight:w,opacity:o,lineJoin:'round'}}).addTo(map);
+  rip(30,.10);rip(20,.16);rip(11,.26);rip(5,.45);
+  L.geoJSON(D.land,{interactive:false,style:{fillColor:'#EADFC8',fillOpacity:1,color:'#B79B73',weight:.8}}).addTo(map);
+  const fr=L.geoJSON(D.france,{interactive:false,style:{fillColor:'#F7E6C0',fillOpacity:1,color:'#C98862',weight:1.3}}).addTo(map);
+  // motif de petits points sur la France (SVG pattern)
+  const svg=map.getRenderer(fr)._container,ns='http://www.w3.org/2000/svg';
+  const defs=document.createElementNS(ns,'defs');defs.innerHTML='<pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#D58B68" opacity=".45"/></pattern>';svg.prepend(defs);
+  L.geoJSON(D.france,{interactive:false,style:{fillColor:'url(#dots)',fillOpacity:1,stroke:false}}).addTo(map);
+ }catch(e){document.getElementById('fmap').insertAdjacentHTML('beforeend','<div class="sub" style="position:absolute;z-index:600;left:12px;bottom:10px">Fond de carte indisponible.</div>')}
+ SPOTS.forEach(sp=>{const m=L.marker([sp.lat,sp.lon],{icon:L.divIcon({className:'',html:pinHtml(sp),iconSize:[0,0]}),keyboard:true,title:sp.name}).addTo(map);m.on('click',()=>{location.hash='#/'+sp.id});FM.markers.push({m,sp})});
+ document.getElementById('fmap').insertAdjacentHTML('beforeend','<div class="mapcap">France · mes spots</div>');
+ refreshPins()}
 (()=>{const h1=document.getElementById('h1');let pending=null;
- const route=()=>{const home=!location.hash.startsWith('#/kerou');document.body.classList.toggle('home',home);
+ const route=()=>{const home=!location.hash.startsWith('#/kerou'),map=location.hash==='#/carte';document.body.classList.toggle('home',home);document.body.classList.toggle('tab-map',home&&map);document.body.classList.toggle('tab-list',home&&!map);if(home&&map)setTimeout(initFranceMap,30);
   h1.textContent=home?'Spots':'Kérou';document.title=home?'Wild Blue — Spots':'Kérou — Wild Blue';
   if(pending){const t=document.getElementById(pending);pending=null;if(t&&!home)setTimeout(()=>t.scrollIntoView({behavior:'smooth'}),30);}else scrollTo(0,0)};
  document.querySelectorAll('nav a[data-t]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.getElementById(a.dataset.t);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}));
