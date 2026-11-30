@@ -55,6 +55,24 @@ nav a:active,nav a:hover{background:#F4E9D822}
 @media(max-width:360px){nav a{padding:10px 8px;font-size:11.5px}}
 .totop{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 66px);z-index:61;width:48px;height:48px;border-radius:50%;border:2px solid var(--sand);background:var(--terra);color:var(--ocean);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px #244D5055;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}.totop.on{opacity:1;pointer-events:auto;transform:none}.totop svg{width:22px;height:22px}
 @media(min-width:860px){.totop{bottom:84px}}
+
+.back{margin-left:auto;text-decoration:none;font:600 13px var(--body);color:var(--ocean);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:36px;display:inline-grid;place-items:center}
+body.home .back,body.home #chips,body.home nav,body.home .totop{display:none}
+body.home{padding-bottom:40px}
+body:not(.home) #view-home{display:none}body.home #view-spot{display:none}
+.home-h{margin:22px 4px 12px;font:italic 700 22px var(--disp);color:var(--ocean)}
+.spots{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.spot{display:flex;align-items:center;gap:14px;background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:12px;text-decoration:none;color:var(--ocean);box-shadow:0 10px 26px -14px #244D5044;transition:transform .15s,box-shadow .15s;min-width:0}
+a.spot:hover,a.spot:focus-visible{transform:translateY(-2px);box-shadow:0 14px 28px -12px #244D5066;outline:none}
+.spot .thumb{flex:none;width:84px;height:84px;align-self:flex-start;border-radius:20px}
+.spot-body{flex:1;min-width:0}
+.spot-name{font:800 26px/1 var(--disp);letter-spacing:.02em;text-transform:uppercase}
+.spot-sub{font-size:13px;color:var(--mut);margin-top:4px}
+.spot-now{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:nowrap;line-height:1.35}.spots{margin-top:22px}
+.spot-go{font:300 38px/1 var(--disp);color:var(--terra);padding-right:6px}
+.spot.soon{border-style:dashed;background:transparent;box-shadow:none;padding:18px 20px;color:var(--mut)}
+.spot.soon .spot-name{font-size:18px}
+@media(min-width:860px){.spots{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <header class="top"><svg class="art am" viewBox="0 0 430 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -75,12 +93,22 @@ nav a:active,nav a:hover{background:#F4E9D822}
 <path d="M0 220 Q55 205 110 220 T220 220 T330 220 T440 220 T550 220 T660 220 T770 220 T880 220 T990 220 T1100 220 V290 H0Z" fill="#5E8A79"/>
 <path d="M0 246 Q70 230 140 246 T280 246 T420 246 T560 246 T700 246 T840 246 T980 246 T1120 246 V290 H0Z" fill="#244D50"/>
 <path d="M0 270 Q90 258 180 270 T360 270 T540 270 T720 270 T900 270 T1080 270 V290 H0Z" fill="#1B3C3F"/>
-</svg><div class="brand"><div class="row1"><img src="logo.png?v=3" alt="Wild Blue"><small>Wild Blue</small></div><h1>Kérou</h1></div></header>
-<div class="wrap">
+</svg><div class="brand"><div class="row1"><img src="logo.png?v=3" alt="Wild Blue"><small>Wild Blue</small><a id="back" class="back" href="#/">‹ Spots</a></div><h1 id="h1">Kérou</h1></div></header>
+<main id="view-home" class="wrap">
+<div class="spots">
+<a class="spot" href="#/kerou" aria-label="Ouvrir Kérou">
+<svg class="thumb" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#F4E9D8"/><circle cx="78" cy="52" r="26" fill="#E7BD79"/><rect x="52" y="52" width="52" height="14" fill="#D58B68"/><rect x="52" y="58" width="52" height="2" fill="#F4E9D8"/><path d="M0 70 Q15 62 30 70 T60 70 T90 70 T120 70 V120 H0Z" fill="#8CA99A"/><path d="M0 88 Q18 78 36 88 T72 88 T108 88 T144 88 V120 H0Z" fill="#5E8A79"/><path d="M0 104 Q22 94 44 104 T88 104 T132 104 V120 H0Z" fill="#244D50"/></svg>
+<div class="spot-body"><div class="spot-name">Kérou</div><div class="spot-sub">Le Pouldu · Finistère</div><div id="spotnow" class="spot-now sub">Chargement des conditions…</div></div>
+<span class="spot-go" aria-hidden="true">›</span>
+</a>
+<div class="spot soon"><div class="spot-body"><div class="spot-name">Prochainement</div><div class="spot-sub">D'autres spots arriveront quand leur modèle sera prêt.</div></div></div>
+</div>
+</main>
+<div id="view-spot"><div class="wrap">
 <div class="chips" id="chips"></div>
 <div id="app"><div class="card wide">Chargement…</div></div>
-</div>
-<button class="totop" id="totop" aria-label="Remonter en haut de la page" title="Haut de page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button><nav aria-label="Navigation"><a href="#previsions">Prévisions</a><a href="#houle">Houle</a><a href="#conditions">Conditions</a><a href="#marees">Marées</a><a href="#eau">Eau</a></nav>
+</div></div>
+<button class="totop" id="totop" aria-label="Remonter en haut de la page" title="Haut de page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button><nav aria-label="Navigation"><a href="#/kerou" data-t="previsions">Prévisions</a><a href="#/kerou" data-t="houle">Houle</a><a href="#/kerou" data-t="conditions">Conditions</a><a href="#/kerou" data-t="marees">Marées</a><a href="#/kerou" data-t="eau">Eau</a></nav>
 <script>
 const COL=n=>n>=3.5?'#244D50':n>=2.5?'#5E8A79':n>=1.5?'#E7BD79':n>=0.5?'#D58B68':'#CFC3AE';
 const FG=n=>n>=2.5?'#F4E9D8':'#244D50';
@@ -181,7 +209,16 @@ fetch('forecast.json?'+Date.now()).then(r=>r.json()).then(D=>{
   const c6=el('div','card warn wide');c6.innerHTML=`<b>À savoir</b><br>Prévision de modèles (ECMWF, GFS, MFWAM), pas une mesure. La note v0 repose sur des hypothèses encore non confirmées par des sessions réelles. <br><br>Mis à jour : ${D.generated_utc.replace('T',' ').replace('Z',' UTC')}`;app.append(c6)};
  const bk=days.reduce((b,d,i)=>d.best>days[b].best?i:b,0),bs=days[bk].slots.reduce((b,p)=>p.note>b.note?p:b);
  document.getElementById('chips').innerHTML=`<span class="chip"><i style="background:${COL(bs.note)}"></i>Meilleur créneau · ${dname(days[bk].date)} ${bs.h} h · <b>${bs.note.toFixed(1)}/5</b></span>`+(D.sst?`<span class="chip"><i style="background:#244D50"></i>Eau · <b>${D.sst.val.toFixed(0)} °C</b></span>`:'');
- draw()}).catch(e=>{document.getElementById('app').textContent='Données indisponibles : '+e});
+ const m0=days[0].slots[1];const bsn=document.getElementById('spotnow');
+ if(bsn){bsn.innerHTML=`<span class="ring" style="width:40px;height:40px;font-size:14px;background:${COL(days[0].best)};color:${FG(days[0].best)}">${days[0].best.toFixed(1)}</span><span><b style="color:var(--ink)">${dname(days[0].date)} · ${m0.hs.toFixed(1)} m · ${m0.T.toFixed(0)} s</b><br><span style="display:inline-flex;align-items:center;gap:3px;vertical-align:middle">${arrow(m0.wdir,REL[m0.rel])}${m0.kt} nd</span> · meilleur créneau ${dname(days[bk].date)} ${bs.h} h, ${bs.note.toFixed(1)}/5</span>`;bsn.className='spot-now sub'}
+ draw()}).catch(e=>{document.getElementById('app').textContent='Données indisponibles : '+e;const n=document.getElementById('spotnow');if(n)n.textContent='Conditions indisponibles pour le moment.'});
 
 (()=>{const b=document.getElementById('totop');const t=()=>b.classList.toggle('on',scrollY>450);addEventListener('scroll',t,{passive:true});t();b.onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})})();
+
+(()=>{const h1=document.getElementById('h1');let pending=null;
+ const route=()=>{const home=!location.hash.startsWith('#/kerou');document.body.classList.toggle('home',home);
+  h1.textContent=home?'Spots':'Kérou';document.title=home?'Wild Blue — Spots':'Kérou — Wild Blue';
+  if(pending){const t=document.getElementById(pending);pending=null;if(t&&!home)setTimeout(()=>t.scrollIntoView({behavior:'smooth'}),30);}else scrollTo(0,0)};
+ document.querySelectorAll('nav a[data-t]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.getElementById(a.dataset.t);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}));
+ addEventListener('hashchange',route);route()})();
 </script></body></html>
