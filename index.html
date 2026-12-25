@@ -60,6 +60,18 @@ nav a:active,nav a:hover{background:#F4E9D822}
 .back{margin-left:auto;text-decoration:none;font:600 13px var(--body);color:var(--ocean);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:36px;display:inline-grid;place-items:center}
 body.home .back,body.home #chips,body.home nav,body.home .totop{display:none}
 body.home{padding-bottom:40px}
+.qrow{display:grid;gap:6px;margin:14px 0}.qrow>label{font:600 13.5px var(--body);color:var(--ink)}
+.card select,.card input[type=text],.card input[type=datetime-local],.card textarea{width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--line);border-radius:14px;background:#FFFCF5;padding:9px 12px;font:16px var(--body);color:var(--ink)}
+.card textarea{resize:vertical}.qprev{margin-top:12px;font-size:13px!important;color:var(--mut)!important;min-height:140px}
+.qgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px;align-items:center}.qgrid>span{font-size:13.5px}
+.opts{display:flex;flex-wrap:wrap;gap:7px}.opt{position:relative}.opt input{position:absolute;opacity:0;inset:0;margin:0}
+.opt span{border:1px solid var(--line);border-radius:999px;padding:9px 14px;min-height:40px;display:grid;place-items:center;cursor:pointer;font:600 13.5px var(--body)}
+.opt input:checked+span{background:var(--ocean);color:var(--sand);border-color:var(--ocean)}.opt input:focus-visible+span{outline:2px solid var(--terra);outline-offset:2px}
+.qbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.qbtn{border:1px solid var(--ocean);background:var(--ocean);color:var(--sand);border-radius:999px;padding:11px 18px;min-height:44px;font:700 14px var(--body);text-decoration:none;cursor:pointer;display:inline-grid;place-items:center}
+.qbtn.ghost{background:transparent;color:var(--ocean);margin-top:10px}
+#view-quest{display:none;padding-bottom:40px}body.quest #view-quest{display:block}body.quest #view-spot,body.quest nav,body.quest #chips,body.quest .totop{display:none}
+#quest .card{margin-top:12px}
+
 body:not(.home) #view-home{display:none}body.home #view-spot{display:none}
 .home-h{margin:22px 4px 12px;font:italic 700 22px var(--disp);color:var(--ocean)}
 .spots{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
@@ -164,6 +176,7 @@ body.tab-charts #seg-charts{background:var(--ocean);color:var(--sand)}
 <div class="spot soon"><div class="spot-body"><div class="spot-name">Prochainement</div><div class="spot-sub">D'autres spots arriveront quand leur modèle sera prêt.</div></div></div>
 </div>
 </main>
+<div id="view-quest"><div class="wrap" id="quest"></div></div>
 <div id="view-spot"><div class="wrap">
 <div class="chips" id="chips"></div>
 <div id="app"><div class="card wide">Chargement…</div></div>
@@ -273,6 +286,7 @@ function renderSpot(sp,D){
   else ce.innerHTML+='<div class="sub">Température de l\'eau indisponible pour le moment.</div>';
   app.append(ce);
   if(D.tide){app.append(tideCard(D.tide,days,sel,i=>{sel=i;draw();document.querySelector('.tabs').scrollIntoView()},D.spot))}else{const cm=el('div','card');cm.innerHTML='<h2>Marées</h2><a href="'+((D.spot&&D.spot.maree_url)||'https://maree.info/151')+'" target="_blank" rel="noopener">Voir les marées : '+((D.spot&&D.spot.maree_name)||'Le Pouldu')+'</a>';app.append(cm)}
+  if(QF[sp.id]){const cq=el('div','card wide');cq.innerHTML=`<h2>Aide à régler ${sp.name}</h2><div class="sub">Tu connais le spot ? Réponds à quelques questions (2 min) pour améliorer la note, ou note ta session.</div><a class="qbtn" style="margin-top:12px" href="#/q/${sp.id}">Ouvrir le questionnaire</a>`;app.append(cq)}
   const c6=el('div','card warn wide');c6.innerHTML=`<b>À savoir</b><br>Prévision de modèles (ECMWF, GFS, MFWAM), pas une mesure. La note v0 repose sur des hypothèses encore non confirmées par des sessions réelles. <br><br>Mis à jour : ${D.generated_utc.replace('T',' ').replace('Z',' UTC')}`;app.append(c6)};
  const bk=days.reduce((b,d,i)=>d.best>days[b].best?i:b,0),bs=days[bk].slots.reduce((b,p)=>p.note>b.note?p:b);
  document.getElementById('chips').innerHTML=`<span class="chip"><i style="background:${COL(bs.note)}"></i>Meilleur créneau · ${dname(days[bk].date)} ${bs.h} h · <b>${bs.note.toFixed(1)}/5</b></span>`+(D.sst?`<span class="chip"><i style="background:#244D50"></i>Eau · <b>${D.sst.val.toFixed(0)} °C</b></span>`:'');
@@ -285,11 +299,89 @@ function homeCard(sp,D){
  const m0=days[0].slots[1];
  if(bsn){bsn.innerHTML=`<span class="ring" style="width:40px;height:40px;font-size:14px;background:${COL(days[0].best)};color:${FG(days[0].best)}">${days[0].best.toFixed(1)}</span><span><b style="color:var(--ink)">${dname(days[0].date)} · ${m0.hs.toFixed(1)} m · ${m0.T.toFixed(0)} s</b><br><span style="display:inline-flex;align-items:center;gap:3px;vertical-align:middle">${arrow(m0.wdir,REL[m0.rel])}${m0.kt} nd</span> · meilleur créneau ${dname(days[bk].date)} ${bs.h} h, ${bs.note.toFixed(1)}/5</span>`;bsn.className='spot-now sub'}
  }
-let shown=null;
+let shown=null,qShown=null;
 function showSpot(sp){
  const app=document.getElementById('app');app.className='sub';app.textContent='Chargement…';
  getSpot(sp).then(D=>{if(shown===sp.id)renderSpot(sp,D)}).catch(e=>{app.textContent='Données indisponibles : '+e})}
 SPOTS.forEach(sp=>getSpot(sp).then(D=>homeCard(sp,D)).catch(()=>{const n=document.getElementById('spotnow-'+sp.id);if(n)n.textContent='Conditions indisponibles pour le moment.'}));
+
+/* ---------- QUESTIONNAIRE participatif (aucune donnée n'est stockée par le site) ---------- */
+const NSW=[['N','Nord'],['NE','Nord-Est'],['E','Est'],['SE','Sud-Est'],['S','Sud'],['SO','Sud-Ouest'],['O','Ouest'],['NO','Nord-Ouest']];
+const QO=(a)=>[['','—'],...a.map(x=>Array.isArray(x)?x:[x,x])];
+const QF={
+ tata:{
+  fiche:{title:'Le spot (à remplir une fois)',intro:'Tes réponses servent à régler la note de Tata Beach. Réponds seulement à ce que tu sais, « — » = je ne sais pas.',fields:[
+   {k:'prenom',l:'Ton prénom',t:'text'},
+   {k:'niveau',l:'Ton niveau',t:'select',o:QO(['débutant','intermédiaire','confirmé','expert'])},
+   {k:'freq',l:'Tu y vas',t:'select',o:QO(['quelques fois par an','une fois par mois','une fois par semaine','plusieurs fois par semaine'])},
+   {k:'planche',l:'Ta planche',t:'select',o:QO(['shortboard','fish / hybride','mini-malibu','longboard','bodyboard','autre'])},
+   {k:'maree_best',l:'Marée où ça marche le mieux',t:'select',o:QO(['basse','mi-marée montante','mi-marée descendante','haute','peu d\'effet'])},
+   {k:'maree_mauvais',l:'Marée à éviter',t:'multi',o:['basse mer','pleine mer','pleine mer de gros coefficient','fort courant de marée','aucune']},
+   {k:'taille',l:'Taille de face → note de la session (1 pas surfable … 5 exceptionnel)',t:'grid',rows:[['0.5','0,5 m'],['1','1 m'],['1.5','1,5 m'],['2','2 m'],['2.5','2,5 m'],['3','3 m et plus']],o:QO([['1','1 · pas surfable'],['2','2 · passable'],['3','3 · moyen, on s\'amuse'],['4','4 · bonne session'],['5','5 · exceptionnel'],['x','trop gros / dangereux']])},
+   {k:'houle_dir',l:'Direction de la houle (d\'où elle vient)',t:'grid',rows:[['S','Sud (180°)'],['SSO','Sud-Sud-Ouest (202°)'],['SO','Sud-Ouest (225°)'],['OSO','Ouest-Sud-Ouest (247°)'],['O','Ouest (270°)'],['ONO','Ouest-Nord-Ouest (292°)'],['NO','Nord-Ouest (315°)']],o:QO(['ne marche pas','marche un peu','bien','idéal'])},
+   {k:'periode_min',l:'Période minimale pour que ça vaille le coup',t:'select',o:QO(['moins de 7 s','7 s','8 s','9 s','10 s','11 s','12 s et plus'])},
+   {k:'periode_ideale',l:'Période idéale',t:'select',o:QO(['8–10 s','10–12 s','12–14 s','14 s et plus','peu d\'effet'])},
+   {k:'vent_max',l:'Vent (d\'où il vient) → force maximale avant que ce soit gâché',t:'grid',rows:NSW.map(([a,b])=>[a,b]),o:QO(['moins de 5 nd','5–10 nd','10–15 nd','15–20 nd','20–25 nd','plus de 25 nd','jamais gâché'])},
+   {k:'pics',l:'Où ça casse',t:'multi',o:['à gauche','à droite','au milieu','partout']},
+   {k:'banc',l:'Le banc de sable',t:'select',o:QO(['très stable','change selon les tempêtes','change souvent','je ne sais pas'])},
+   {k:'dangers',l:'Dangers',t:'multi',o:['rochers','courants / baïne','shorebreak violent','pollution après la pluie','aucun']},
+   {k:'foule',l:'Affluence',t:'select',o:QO(['jamais de monde','rarement','souvent du monde','toujours bondé'])},
+   {k:'prev',l:'Quand les sites de prévision annoncent une taille, en vrai c\'est',t:'select',o:QO(['plus petit','pareil','plus gros','ça dépend'])},
+   {k:'abri',l:'Le spot est-il abrité du vent d\'ouest / sud-ouest ?',t:'select',o:QO(['oui, bien abrité','un peu','non, exposé','je ne sais pas'])},
+   {k:'autre',l:'Autre chose à savoir',t:'area'}]},
+  session:{title:'Une session',intro:'À remplir juste après être sorti de l\'eau. Chaque session aide à vérifier la note.',fields:[
+   {k:'quand',l:'Date et heure de la session',t:'dt'},
+   {k:'note',l:'Ta note de la session',t:'select',o:QO([['1','1 · pas surfable (trop petit ou mauvaises conditions)'],['2','2 · passable'],['3','3 · moyen, on s\'amuse'],['4','4 · bonne session'],['5','5 · exceptionnel']])},
+   {k:'taille',l:'Taille de face estimée',t:'select',o:QO(['moins de 0,5 m','0,5 m','1 m','1,5 m','2 m','2,5 m','3 m et plus'])},
+   {k:'forme',l:'Forme des vagues',t:'select',o:QO(['propres et bien formées','correctes','molles','fermées / shorebreak','multipics / désordonnées'])},
+   {k:'surface',l:'État de la surface',t:'select',o:QO(['lisse (clean)','un peu de vent','hachée'])},
+   {k:'vent_dir',l:'Vent (d\'où il venait)',t:'select',o:QO([...NSW.map(x=>[x[0],x[1]]),['calme','calme']])},
+   {k:'vent_f',l:'Force du vent',t:'select',o:QO(['calme','faible (moins de 10 nd)','moyen (10–20 nd)','fort (plus de 20 nd)'])},
+   {k:'maree',l:'Marée pendant la session',t:'select',o:QO(['basse','mi-marée montante','mi-marée descendante','haute','je ne sais pas'])},
+   {k:'foule',l:'Monde à l\'eau',t:'select',o:QO(['personne','quelques-uns','beaucoup','bondé'])},
+   {k:'limite',l:'Ce qui a limité la session',t:'multi',o:['trop petit','trop gros','pas de puissance','vent','clapot','marée','monde','banc / forme','froid','rien']},
+   {k:'remarque',l:'Remarque',t:'area'}]}}};
+function renderQuest(sp){
+ const root=document.getElementById('quest');root.textContent='';
+ const cfg=QF[sp.id];const A={fiche:{},session:{}};let mode='fiche';
+ const intro=el('div','card');intro.innerHTML=`<h2>Aide à régler ${sp.name}</h2><div class="sub">Ce questionnaire sert à améliorer la note de ${sp.name} sur Wild Blue. <b>Ce site ne garde rien</b> : à la fin, tu envoies toi-même tes réponses à Maxime (message, WhatsApp, e-mail ou copier-coller).</div>`;root.append(intro);
+ const tabs=el('div','tabs');tabs.style.marginTop='12px';root.append(tabs);
+ const box=el('div');root.append(box);
+ const now=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+ const label=(f,v)=>{if(f.t==='grid')return Object.entries(v).filter(([,x])=>x).map(([r,x])=>{const rl=(f.rows.find(z=>z[0]===r)||[r,r])[1];const ol=(f.o.find(z=>z[0]===x)||[x,x])[1];return `  · ${rl} : ${ol}`}).join('\n');
+  if(f.t==='multi')return v.join(', ');if(f.t==='select'){const m=f.o.find(z=>z[0]===v);return m?m[1]:v}return v};
+ const has=(f,v)=>f.t==='grid'?Object.values(v||{}).some(Boolean):f.t==='multi'?(v||[]).length:!!v;
+ const msg=()=>{const c=cfg[mode],a=A[mode];const out=[`Wild Blue · ${sp.name} · ${mode==='fiche'?'fiche du spot':'session'}`];
+  c.fields.forEach(f=>{if(has(f,a[f.k])){const t=label(f,a[f.k]);out.push(f.t==='grid'?`${f.l}\n${t}`:`${f.l} : ${t}`)}});
+  out.push('','(données) '+JSON.stringify({t:mode,spot:sp.id,v:1,d:a}));return out.join('\n')};
+ function draw(){
+  tabs.textContent='';[['fiche','Le spot'],['session','Une session']].forEach(([m,n])=>{const b=el('button',m===mode?'on':'',n);b.onclick=()=>{mode=m;draw();scrollTo(0,0)};tabs.append(b)});
+  box.textContent='';const c=cfg[mode],a=A[mode];
+  const card=el('div','card');card.append(el('h2','',c.title));card.append(el('div','sub',c.intro));
+  const pv=el('textarea','qprev');pv.readOnly=true;pv.rows=8;
+  const upd=()=>{pv.value=msg()};
+  if(mode==='session'&&a.quand===undefined)a.quand=now();
+  c.fields.forEach(f=>{const r=el('div','qrow');const lb=el('label','',f.l);r.append(lb);
+   const set=v=>{a[f.k]=v;upd()};
+   if(f.t==='text'||f.t==='area'||f.t==='dt'){const i=el(f.t==='area'?'textarea':'input');if(f.t==='area')i.rows=3;else i.type=f.t==='dt'?'datetime-local':'text';i.value=a[f.k]||'';i.oninput=()=>set(i.value);i.onchange=i.oninput;lb.htmlFor=i.id='q_'+f.k;r.append(i)}
+   else if(f.t==='select'){const s=el('select');f.o.forEach(([v,n])=>{const o=el('option','',n);o.value=v;s.append(o)});s.value=a[f.k]||'';s.onchange=()=>set(s.value);lb.htmlFor=s.id='q_'+f.k;r.append(s)}
+   else if(f.t==='multi'){const g=el('div','opts');const cur=new Set(a[f.k]||[]);f.o.forEach(v=>{const l=el('label','opt');const i=el('input');i.type='checkbox';i.checked=cur.has(v);i.onchange=()=>{i.checked?cur.add(v):cur.delete(v);set([...cur])};l.append(i,el('span','',v));g.append(l)});r.append(g)}
+   else if(f.t==='grid'){const g=el('div','qgrid');a[f.k]=a[f.k]||{};f.rows.forEach(([rk,rn])=>{g.append(el('span','',rn));const s=el('select');f.o.forEach(([v,n])=>{const o=el('option','',n);o.value=v;s.append(o)});s.value=a[f.k][rk]||'';s.setAttribute('aria-label',f.l+' : '+rn);s.onchange=()=>{a[f.k][rk]=s.value;upd()};g.append(s)});r.append(g)}
+   card.append(r)});
+  box.append(card);
+  const end=el('div','card');end.append(el('h2','','Envoyer à Maxime'));
+  end.append(el('div','sub','Relis le message, puis choisis comment l\'envoyer. Rien ne part tant que tu n\'appuies pas sur un bouton.'));
+  end.append(pv);upd();
+  const bt=el('div','qbtns');
+  const mk=(t,fn,href)=>{const b=el(href?'a':'button','qbtn',t);if(href){b.target='_blank';b.rel='noopener';b.addEventListener('click',()=>{b.href=href()})}else b.onclick=fn;bt.append(b);return b};
+  if(navigator.share)mk('Partager…',()=>navigator.share({title:'Wild Blue · '+sp.name,text:msg()}).catch(()=>{}));
+  mk('WhatsApp',null,()=>'https://wa.me/?text='+encodeURIComponent(msg()));
+  mk('E-mail',null,()=>'mailto:?subject='+encodeURIComponent('Wild Blue · '+sp.name+' · '+(mode==='fiche'?'fiche du spot':'session'))+'&body='+encodeURIComponent(msg()));
+  const cp=mk('Copier',()=>{pv.select();(navigator.clipboard?navigator.clipboard.writeText(msg()):Promise.reject()).then(()=>{cp.textContent='Copié ✓'},()=>{document.execCommand('copy');cp.textContent='Copié ✓'});setTimeout(()=>cp.textContent='Copier',2000)});
+  end.append(bt);
+  if(mode==='session'){const nb=el('button','qbtn ghost','Nouvelle session');nb.onclick=()=>{A.session={};draw();scrollTo(0,0)};end.append(nb)}
+  box.append(end)}
+ draw()}
 
 (()=>{const b=document.getElementById('totop');const t=()=>b.classList.toggle('on',scrollY>450);addEventListener('scroll',t,{passive:true});t();b.onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})})();
 
@@ -388,8 +480,8 @@ async function initCharts(){
  <div class="lgd">Vent (nœuds) : ${[['#8CA99A','< 8'],['#E7BD79','8–15'],['#D58B68','15–25'],['#8E3F29','> 25']].map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>
  <div class="sub">Touche un point pour le détail. Les chiffres de la période (en s) s'activent avec « Période ».<br>Sources : Open-Meteo (marine + vent), modèle brut <b>non validé</b> par nos mesures de bouée ; ce n'est pas la même chaîne que la note du Kérou. Puissance ≈ 0,49 × H² × T [calculé, approximation]. ${D.okM?'':'⚠ Houle indisponible. '}${D.okW?'':'⚠ Vent indisponible. '}Fond : Natural Earth ou © OpenStreetMap.</div>`}
 (()=>{const h1=document.getElementById('h1');let pending=null;
- const route=()=>{const cur=SPOTS.find(x=>location.hash.startsWith('#/'+x.id)),home=!cur,map=location.hash==='#/carte',charts=location.hash==='#/charts';document.body.classList.toggle('home',home);document.body.classList.toggle('tab-map',home&&map);document.body.classList.toggle('tab-charts',home&&charts);document.body.classList.toggle('tab-list',home&&!map&&!charts);if(home&&map)setTimeout(initFranceMap,30);if(home&&charts)setTimeout(initCharts,30);
-  h1.textContent=home?'Spots':cur.name;document.title=home?'Wild Blue — Spots':cur.name+' — Wild Blue';if(cur&&shown!==cur.id){shown=cur.id;showSpot(cur)}if(home)shown=null;
+ const route=()=>{const qm=location.hash.match(/^#\/q\/(\w+)/),qs=qm&&SPOTS.find(x=>x.id===qm[1]&&QF[x.id]),cur=SPOTS.find(x=>location.hash.startsWith('#/'+x.id)),home=!cur&&!qs,map=location.hash==='#/carte',charts=location.hash==='#/charts';document.body.classList.toggle('home',home);document.body.classList.toggle('tab-map',home&&map);document.body.classList.toggle('tab-charts',home&&charts);document.body.classList.toggle('tab-list',home&&!map&&!charts);if(home&&map)setTimeout(initFranceMap,30);if(home&&charts)setTimeout(initCharts,30);
+  document.body.classList.toggle('quest',!!qs);const bk=document.getElementById('back');bk.href=qs?'#/'+qs.id:'#/';bk.textContent=qs?'‹ '+qs.name:'‹ Spots';h1.textContent=qs?'Questionnaire':home?'Spots':cur.name;document.title=qs?'Questionnaire '+qs.name+' — Wild Blue':home?'Wild Blue — Spots':cur.name+' — Wild Blue';if(qs&&qShown!==qs.id){qShown=qs.id;renderQuest(qs)}if(!qs)qShown=null;if(cur&&shown!==cur.id){shown=cur.id;showSpot(cur)}if(home)shown=null;
   if(pending){const t=document.getElementById(pending);pending=null;if(t&&!home)setTimeout(()=>t.scrollIntoView({behavior:'smooth'}),30);}else scrollTo(0,0)};
  document.querySelectorAll('nav a[data-t]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.getElementById(a.dataset.t);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}));
  addEventListener('hashchange',route);route()})();
