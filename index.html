@@ -264,7 +264,7 @@ function renderSpot(sp,D){
    const hb=el('div');hb.innerHTML=`<div>${m.hs.toFixed(1)} m</div><div class="bar"><i style="width:${Math.min(m.hs/2,1)*100}%"></i></div>`;r.append(hb);
    const pt=el('div','',m.T.toFixed(0)+' s');pt.style.cssText='font-weight:700;font-size:14px;color:'+(m.T>=11?'#3F6B58':m.T>=9?'#8A6A1C':'#9A4A2E');r.append(pt);
    const w=el('div');w.innerHTML=`<span style="display:flex;align-items:center;gap:4px">${arrow(m.wdir,REL[m.rel])}${m.kt} nd</span>`;r.append(w);c1.append(r)});
-  {const sb=el('div','sub');sb.innerHTML='Note /5 = meilleur des 3 créneaux (10, 13, 16 h). Période (créneau de 13 h) : <b style="color:#3F6B58">11 s et + idéale</b>, <b style="color:#8A6A1C">9–11 s moyenne</b>, <b style="color:#9A4A2E">moins de 9 s courte</b>. Modèle v0 non calibré.';c1.append(sb)}
+  
   app.append(c1);
   // graphique
   const c2=el('div','card wide');c2.id='houle';c2.append(el('h2','','Houle toutes les 3 h'));
