@@ -213,9 +213,9 @@ function chart(series,days,selDate){
  if(si.length){const w=W/(n-1);s+=`<rect x="${x(si[0])-w/2}" y="0" width="${(si[si.length-1]-si[0]+1)*w}" height="100" fill="#244D50" opacity=".10"/>`}
  ticks.forEach(v=>s+=`<line x1="0" x2="100" y1="${y(v)}" y2="${y(v)}" stroke="#244D5022" vector-effect="non-scaling-stroke"/>`);
  series.forEach((p,i)=>{const w=W/(n-1)*0.7;s+=`<rect x="${x(i)-w/2}" y="${y(p.hs)}" width="${w}" height="${H-y(p.hs)}" fill="${COL(p.note)}" opacity=".85"/>`});
- s+=`<path d="${line(yt,'T')}" fill="none" stroke="#B5573A" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`;
+ s+='</svg>';
  let a='';ticks.forEach(v=>a+=`<div class="ax" style="left:-28px;top:calc(${y(v)}% - 8px)">${v} m</div>`);
- [0,8,16].forEach(v=>a+=`<div class="ax" style="right:-30px;top:calc(${yt(v)}% - 8px);color:#B5573A">${v} s</div>`);
+ series.forEach((p,i)=>{if(p.face!=null)a+=`<div style="position:absolute;left:${x(i)}%;top:${y(p.face)}%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#244D50;box-shadow:0 0 0 1.5px var(--card)"></div>`});
  series.forEach((p,i)=>{if(p.h%6===1&&p.h!==1)a+=`<div class="ax" style="left:calc(${x(i)}% - 8px);top:104%">${p.h}</div>`;
   if(p.h%6===0&&p.h!==0&&false){}
   if(p.h===13)a+=`<div style="position:absolute;left:calc(${x(i)}% - 5px);top:calc(104% + 20px);width:10px;height:10px">${arrow(p.wdir,REL[p.rel])}</div>`});
@@ -267,9 +267,9 @@ function renderSpot(sp,D){
   app.append(c1);
   // graphique
   const c2=el('div','card wide');c2.id='houle';c2.append(el('h2','','Houle toutes les 3 h'));
-  c2.innerHTML+=chart(D.series,days.map(d=>d.date),days[sel].date)+`<div class="legend"><span><b style="background:#5E8A79"></b>Houle (barres, m)</span><span><b style="background:#B5573A"></b>Période (s)</span><span>Flèche : vent à 13 h</span><span>Zone grisée : jour choisi</span></div>`;
+  c2.innerHTML+=chart(D.series,days.map(d=>d.date),days[sel].date)+`<div class="legend"><span><b style="background:#5E8A79"></b>Houle au large (barres, m)</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#244D50;margin-right:5px"></i>Face estimée au spot (m)</span><span>Flèche : vent à 13 h</span><span>Zone grisée : jour choisi</span></div>`;
   const lg=el('div','sub');lg.style.marginTop='10px';
-  lg.innerHTML='<b>Couleur = note /5</b> (barres et ronds) :<br>'+[['#244D50','≥ 3,5 très bon'],['#5E8A79','2,5–3,5 bon'],['#E7BD79','1,5–2,5 moyen'],['#D58B68','0,5–1,5 faible'],['#CFC3AE','< 0,5 nul']].map(([c,t])=>`<span style="display:inline-flex;align-items:center;gap:5px;margin:4px 12px 0 0"><i style="width:12px;height:12px;border-radius:50%;background:${c};display:inline-block"></i>${t}</span>`).join('')+'<br><span style="display:block;margin-top:6px">La hauteur de la barre = houle en mètres. Flèche de vent : <b style="color:#4E8A78">vert</b> = de terre (bien), <b style="color:#C4952F">jaune</b> = de côté, <b style="color:#C0623F">terracotta</b> = de mer (haché).</span>';
+  lg.innerHTML='<b>Couleur = note /5</b> (barres et ronds) :<br>'+[['#244D50','≥ 3,5 très bon'],['#5E8A79','2,5–3,5 bon'],['#E7BD79','1,5–2,5 moyen'],['#D58B68','0,5–1,5 faible'],['#CFC3AE','< 0,5 nul']].map(([c,t])=>`<span style="display:inline-flex;align-items:center;gap:5px;margin:4px 12px 0 0"><i style="width:12px;height:12px;border-radius:50%;background:${c};display:inline-block"></i>${t}</span>`).join('')+'<br><span style="display:block;margin-top:6px">La hauteur de la barre = houle au large en mètres ; le point = taille estimée de la vague au spot (modèle v0, non calibré). La période est dans l\'encart « 5 prochains jours ». Flèche de vent : <b style="color:#4E8A78">vert</b> = de terre (bien), <b style="color:#C4952F">jaune</b> = de côté, <b style="color:#C0623F">terracotta</b> = de mer (haché).</span>';
   c2.append(lg);app.append(c2);
   // jour choisi
   const d=days[sel],best=d.slots.reduce((b,p)=>p.note>b.note?p:b);
