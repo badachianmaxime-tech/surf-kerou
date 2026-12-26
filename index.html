@@ -39,7 +39,7 @@ nav a:active,nav a:hover{background:#F4E9D822}
 .ring{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 15px var(--body);box-shadow:inset 0 0 0 2px #F4E9D866}
 .bar{height:10px;border-radius:5px;background:var(--line);position:relative}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--sage)}
 .sub{font-size:12.5px;color:var(--mut)}
-.chart{position:relative;height:190px;margin:6px 34px 0 34px}
+.chart{position:relative;height:190px;margin:6px 12px 0 34px}
 .chart svg{position:absolute;inset:0;width:100%;height:100%}
 .ax{position:absolute;font-size:11px;color:var(--mut)}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:80px;flex-wrap:wrap}
@@ -216,11 +216,11 @@ function chart(series,days,selDate){
  s+='</svg>';
  let a='';ticks.forEach(v=>a+=`<div class="ax" style="left:-28px;top:calc(${y(v)}% - 8px)">${v} m</div>`);
  series.forEach((p,i)=>{if(p.face!=null)a+=`<div style="position:absolute;left:${x(i)}%;top:${y(p.face)}%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#244D50;box-shadow:0 0 0 1.5px var(--card)"></div>`});
- series.forEach((p,i)=>{if(p.h%6===1&&p.h!==1)a+=`<div class="ax" style="left:calc(${x(i)}% - 8px);top:104%">${p.h}</div>`;
+ series.forEach((p,i)=>{if(p.h===7||p.h===19)a+=`<div class="ax" style="left:${x(i)}%;transform:translateX(-50%);top:calc(104% + 24px);font-size:10px">${p.h}h</div>`;
   if(p.h%6===0&&p.h!==0&&false){}
-  if(p.h===13)a+=`<div style="position:absolute;left:calc(${x(i)}% - 5px);top:calc(104% + 20px);width:10px;height:10px">${arrow(p.wdir,REL[p.rel])}</div>`});
+  if(p.h===13)a+=`<div style="position:absolute;left:calc(${x(i)}% - 5px);top:calc(104% + 44px);width:10px;height:10px">${arrow(p.wdir,REL[p.rel])}</div>`});
  days.forEach(d=>{const idx=series.map((p,i)=>p.date===d?i:-1).filter(i=>i>=0);if(!idx.length)return;const m=(x(idx[0])+x(idx[idx.length-1]))/2;
-  a+=`<div class="ax" style="left:calc(${m}% - 24px);top:calc(104% + 48px);font-weight:700;color:${d===selDate?'var(--sand)':'var(--ink)'};background:${d===selDate?'var(--ocean)':'transparent'};border-radius:9px;padding:1px 6px;white-space:nowrap">${dname(d)}</div>`});
+  a+=`<div class="ax" style="left:calc(${m}% - 24px);top:calc(104% + 2px);font-weight:700;color:${d===selDate?'var(--sand)':'var(--ink)'};background:${d===selDate?'var(--ocean)':'transparent'};border-radius:9px;padding:1px 6px;white-space:nowrap">${dname(d)}</div>`});
  return `<div class="chart">${s}${a}</div>`}
 
 function tideCard(T,days,selIdx,onPick,S){S=S||{};
