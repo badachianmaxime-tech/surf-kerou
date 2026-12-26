@@ -189,7 +189,7 @@ const COL=n=>n>=3.5?'#244D50':n>=2.5?'#5E8A79':n>=1.5?'#E7BD79':n>=0.5?'#D58B68'
 const FG=n=>n>=2.5?'#F4E9D8':'#244D50';
 const ringc=(e,n)=>{e.style.background=COL(n);e.style.color=FG(n)};
 const REL={offshore:'#4E8A78',cross:'#C4952F',onshore:'#C0623F'};
-const RELT={offshore:'vent de terre',cross:'vent de côté',onshore:'vent de mer'};
+const RELT={offshore:'offshore',cross:'crossshore',onshore:'onshore'};
 const JOUR=['dim','lun','mar','mer','jeu','ven','sam'];
 const dname=s=>{const d=new Date(s+'T12:00:00');return JOUR[d.getDay()]+' '+d.getDate()};
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e};
@@ -200,7 +200,7 @@ function verdicts(p,S){
  o.push(sd>=g[0]&&sd<=g[1]?['g',`Houle bien orientée (${sd}°)`]:sd>=k[0]&&sd<=k[1]?['a',`Houle un peu de travers (${sd}°)`]:['r',`Houle mal orientée (${sd}°)`]);
  o.push(T>=11?['g',`Période longue (${T.toFixed(0)} s) : vagues puissantes`]:T>=9?['a',`Période moyenne (${T.toFixed(0)} s) : vagues molles`]:['r',`Période courte (${T.toFixed(0)} s) : mer désordonnée`]);
  o.push(p.face>=z[0]&&p.face<=z[1]?['g',`Taille idéale (~${p.face.toFixed(1)} m de face)`]:p.face>2.5?['r','Trop gros']:p.face<0.5?['r','Trop petit']:['a',`Taille moyenne (~${p.face.toFixed(1)} m)`]);
- o.push(p.rel==='offshore'?['g',`Vent de terre ${p.kt} nd : lisse`]:p.rel==='cross'?['a',`Vent de côté ${p.kt} nd : un peu haché`]:['r',`Vent de mer ${p.kt} nd : haché`]);
+ o.push(p.rel==='offshore'?['g',`Vent offshore ${p.kt} nd : lisse`]:p.rel==='cross'?['a',`Vent crossshore ${p.kt} nd : un peu haché`]:['r',`Vent onshore ${p.kt} nd : haché`]);
  o.push(p.clap<0.3?['g','Mer propre, peu de clapot']:p.clap<0.5?['a','Un peu de clapot']:['r','Clapot marqué : surface désordonnée']);
  return o}
 function chart(series,days,selDate){
@@ -268,10 +268,10 @@ function renderSpot(sp,D){
   app.append(c1);
   // graphique
   const c2=el('div','card wide');c2.id='houle';c2.append(el('h2','','Houle toutes les 3 h'));
-  c2.innerHTML+=chart(D.series,days.map(d=>d.date),days[sel].date)+`<div class="legend"><span><b style="background:#5E8A79"></b>Houle au large (barres, m)</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#244D50;margin-right:5px"></i>Face estimée au spot (m)</span><span>Flèche : vent à 13 h</span></div>`;
+  c2.innerHTML+=chart(D.series,days.map(d=>d.date),days[sel].date)+`<div class="legend"><span><b style="background:#5E8A79"></b>Houle au large (barres, m)</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#244D50;margin-right:5px"></i>Face estimée au spot (m)</span></div>`;
   const cv=c2.querySelector('.chart');cv.style.cursor='pointer';cv.onclick=e=>{const r=cv.getBoundingClientRect(),f=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),p=D.series[Math.round(f*(D.series.length-1))],k=days.findIndex(d=>d.date===p.date);if(k>=0&&k!==sel){const y=scrollY;sel=k;draw();scrollTo(0,y)}};
   const lg=el('div','sub');lg.style.marginTop='10px';
-  lg.innerHTML='<b>Couleur = note /5</b> (barres et ronds) :<br>'+[['#244D50','≥ 3,5 très bon'],['#5E8A79','2,5–3,5 bon'],['#E7BD79','1,5–2,5 moyen'],['#D58B68','0,5–1,5 faible'],['#CFC3AE','< 0,5 nul']].map(([c,t])=>`<span style="display:inline-flex;align-items:center;gap:5px;margin:4px 12px 0 0"><i style="width:12px;height:12px;border-radius:50%;background:${c};display:inline-block"></i>${t}</span>`).join('')+'<br><span style="display:block;margin-top:6px">Flèche de vent : <b style="color:#4E8A78">vert</b> = de terre (bien), <b style="color:#C4952F">jaune</b> = de côté, <b style="color:#C0623F">terracotta</b> = de mer (haché).</span>';
+  lg.innerHTML='<b>Couleur = note /5</b> (barres et ronds) :<br>'+[['#244D50','≥ 3,5 très bon'],['#5E8A79','2,5–3,5 bon'],['#E7BD79','1,5–2,5 moyen'],['#D58B68','0,5–1,5 faible'],['#CFC3AE','< 0,5 nul']].map(([c,t])=>`<span style="display:inline-flex;align-items:center;gap:5px;margin:4px 12px 0 0"><i style="width:12px;height:12px;border-radius:50%;background:${c};display:inline-block"></i>${t}</span>`).join('')+'<br><span style="display:block;margin-top:6px">Flèche de vent (à 13 h) : <b style="color:#4E8A78">vert</b> = offshore (bien), <b style="color:#C4952F">jaune</b> = crossshore, <b style="color:#C0623F">terracotta</b> = onshore (haché).</span>';
   c2.append(lg);app.append(c2);
   // jour choisi
   const d=days[sel],best=d.slots.reduce((b,p)=>p.note>b.note?p:b);
