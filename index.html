@@ -269,7 +269,7 @@ const noData=D=>!D.days||!D.days.length;
 function renderSpot(sp,D){
  const app=document.getElementById('app');app.className='';app.textContent='';
  if(noData(D)){document.getElementById('chips').innerHTML='';app.innerHTML='<div class="card warn wide"><b>Pas encore de prévision pour '+sp.name+'</b><br>La collecte des modèles à ce point vient de démarrer. Les premières notes arrivent après le prochain passage de collecte (toutes les 6 h environ).</div>';return}
- const days=D.days;let sel=days.reduce((b,d,i)=>d.best>days[b].best?i:b,0);
+ const days=D.days;let sel=days.reduce((b,d,i)=>d.best>days[b].best?i:b,0);let openH=false;
  const draw=()=>{app.textContent='';
   // 5 jours
   const c1=el('div','card wide');c1.id='previsions';c1.append(el('h2','','5 prochains jours'));
@@ -295,8 +295,19 @@ function renderSpot(sp,D){
   app.append(c3);
   const c4=el('div','card');c4.id='conditions';c4.append(el('h2','',`Conditions à ${best.h} h · idéal ou pas`));
   verdicts(best,D.spot).forEach(([k,t])=>{const v=el('div','verd');v.innerHTML=`<span class="dot ${k}"></span><span>${t}</span>`;c4.append(v)});app.append(c4);
-  const c5=el('div','card');c5.append(el('h2','','Créneaux'));
-  d.slots.forEach(p=>{const r=el('div','row');r.style.gridTemplateColumns='44px 46px 1fr 64px';r.append(el('b','',p.h+' h'));const g=el('div','ring',p.note.toFixed(1));g.style.cssText=`background:${COL(p.note)};color:${FG(p.note)};width:38px;height:38px;font-size:13px`;r.append(g);r.append(el('span','',`${p.hs.toFixed(1)} m · ${p.T.toFixed(0)} s`));const w=el('div');w.innerHTML=`<span style="display:flex;align-items:center;gap:4px">${arrow(p.wdir,REL[p.rel])}${p.kt} nd</span>`;r.append(w);c5.append(r)});app.append(c5);
+  const c5=el('div','card');const h5=el('h2','','Créneaux');c5.append(h5);
+  const hasH=Array.isArray(d.hours)&&d.hours.length>0;
+  if(hasH){h5.style.cssText='cursor:pointer;display:flex;justify-content:space-between;align-items:center';h5.innerHTML=`<span>Créneaux</span><span style="font-size:13px;font-weight:600;color:var(--ocean)">${openH?'Masquer l\'heure par heure ▴':'Heure par heure ▾'}</span>`;h5.onclick=()=>{openH=!openH;const y=scrollY;draw();scrollTo(0,y)}}
+  d.slots.forEach(p=>{const r=el('div','row');r.style.gridTemplateColumns='44px 46px 1fr 64px';r.append(el('b','',p.h+' h'));const g=el('div','ring',p.note.toFixed(1));g.style.cssText=`background:${COL(p.note)};color:${FG(p.note)};width:38px;height:38px;font-size:13px`;r.append(g);r.append(el('span','',`${p.hs.toFixed(1)} m · ${p.T.toFixed(0)} s`));const w=el('div');w.innerHTML=`<span style="display:flex;align-items:center;gap:4px">${arrow(p.wdir,REL[p.rel])}${p.kt} nd</span>`;r.append(w);c5.append(r)});
+  if(hasH&&!openH){const hint=el('div','sub','Touche « Heure par heure » pour le détail de 6 h à 22 h.');hint.style.marginTop='8px';c5.append(hint)}
+  if(hasH&&openH){const top=d.hours.reduce((b,p)=>p.note>b?p.note:b,0);const wrap=el('div');wrap.style.cssText='margin-top:12px;border-top:1px solid #0001;padding-top:8px';
+   d.hours.forEach(p=>{const r=el('div','row');r.style.gridTemplateColumns='40px 40px 1fr 62px 44px';if(p.note===top&&top>=2)r.style.background='#5E8A7911';r.append(el('b','',p.h+' h'));
+    const g=el('div','ring',p.note.toFixed(1));g.style.cssText=`background:${COL(p.note)};color:${FG(p.note)};width:34px;height:34px;font-size:12px`;r.append(g);
+    const m=el('div');m.innerHTML=`<div>${p.hs.toFixed(1)} m · ${p.T.toFixed(0)} s</div><div class="sub" style="font-size:11px">face ${p.face.toFixed(1)} m${p.clap>=0.5?' · clapot '+p.clap.toFixed(1)+' m':''}</div>`;r.append(m);
+    const w=el('div');w.innerHTML=`<span style="display:flex;align-items:center;gap:4px">${arrow(p.wdir,REL[p.rel])}${p.kt} nd</span>`;r.append(w);
+    r.append(el('span','sub',p.tf==null?'':(p.tm==='m'?'↑ ':'↓ ')+Math.round(p.tf*100)+'%'));wrap.append(r)});
+   c5.append(wrap);const nt=el('div','sub','Houle et vent interpolés entre les points de modèle (toutes les 3 h) ; marée calculée à l\'heure (↑ montante, ↓ descendante, % du marnage). Note v0 : hypothèses non calibrées.');nt.style.cssText='margin-top:8px;font-size:11px';c5.append(nt)}
+  app.append(c5);
   const ce=el('div','card');ce.id='eau';ce.append(el('h2','','Eau & combinaison'));
   if(D.sst){const t=D.sst.val;
    const cb=t>=20?['Shorty ou 3/2 léger','']:t>=17?['3/2','']:t>=14?['4/3','']:t>=12?['4/3 intégrale','chaussons 5 mm conseillés, gants et cagoule si vent frais']:t>=10?['5/4','chaussons, gants et cagoule']:['5/4 ou 6/5','chaussons, gants et cagoule obligatoires'];
